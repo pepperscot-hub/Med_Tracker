@@ -19,7 +19,7 @@ async def main():
         check(await has('[data-act=mute-open]'), '1 Pause alarms button on Today (Minor\'s phone)')
         await click('[data-act=mute-open]')
         sheet = await pg.inner_text('.sheet')
-        check('Next alarm: Night time pills at 8:30 PM' in sheet and 'grown-ups get a text' in sheet, '2 sheet shows the next alarm and, on the child\'s phone, that grown-ups are told')
+        check('Next alarm: Night time pills at 8:30 PM' in sheet and 'caregivers get a text' in sheet, '2 sheet shows the next alarm and, on the child\'s phone, that grown-ups are told')
         small = await pg.evaluate("""() => [...document.querySelectorAll('.sheet button')].filter(e => e.getBoundingClientRect().height < 44).length""")
         check(small == 0, '3 choices are 44 px or more')
         await click('[data-act=mute-go]:has-text("3 hours")')

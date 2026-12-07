@@ -9,7 +9,7 @@
 <!--TEST--><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"><!--/TEST-->
 <style>
-/* VOICE: warm and calm, very few words; a child can run it, a parent can trust it
+/* VOICE: warm and calm, very few words; a dependent can run it, a caregiver can trust it
    IDEA: a squirrel's acorn trail: every dose today is an acorn to eat
    PICTURE: the live Today screen itself: acorn trail band over one big Take-now card
    COLOUR+TYPE: sky-blue band under a leaf canopy, leaf-green boxes, bark-brown branch and ink, red only for late; Nunito
@@ -209,28 +209,28 @@ input[type=file]{width:100%;min-height:48px;padding:10px;border:2px dashed var(-
     <h3>Things to try</h3>
     <ol>
       <li>The test bar sits at the bottom of the screen. The clock only moves when you tap it. Tap the time (✎) to set any time; <b>Next ▸</b> jumps to the next dose or meal; <b>New day</b> starts tomorrow at your start time; <b>Reset</b> offers a clean start with no meds.</li>
-      <li>The child's <b>Night time pills</b> group puts Med F and Med G on one card with one tap. Make your own in Setup under <b>Pills taken together</b>.</li>
+      <li>Minor's <b>Night time pills</b> group puts Med F and Med G on one card with one tap. Make your own in Setup under <b>Pills taken together</b>.</li>
       <li>Only the next dose stays open on Today. Tap <b>Coming up</b> or <b>Taken today</b> to open them.</li>
       <li>In Setup, an every-few-hours med can start <b>At a set time</b>, like Tylenol 3 hours after Advil.</li>
       <li>On <b>Parent 2's phone</b>: Med H is taken 30 minutes <b>Before meals</b> (11:30 for a 12:00 lunch). After it is taken, a card shows when it is OK to eat. Med J is <b>Any time</b>: no alarm, it waits on the Today screen until it is checked off.</li>
-      <li>Names are placeholders. Change them in Setup under <b>Family members</b>, where you can also add or remove a person and change the child's PIN. The family code and each phone's setup links are there too.</li>
+      <li>Names are placeholders. Change them in Setup under <b>Family members</b>, where you can also add or remove a person and change the dependent's PIN. The family code and each phone's setup links are there too.</li>
       <li>On <b>Parent 2's phone</b> the day starts <b>when they're up</b>. Tap <b>I'm up</b>, then <b>I just ate</b>: Morning pills come due 15 minutes after eating, whatever time that is. Setup has the choice under Start of the day.</li>
-      <li>Going to a movie? <b>Pause alarms</b> on Today keeps them quiet for 1 to 3 hours or the rest of the day. Doses still show and still count. On a child's phone the grown-ups get a text.</li>
+      <li>Going to a movie? <b>Pause alarms</b> on Today keeps them quiet for 1 to 3 hours or the rest of the day. Doses still show and still count. On a dependent's phone the caregivers get a text.</li>
       <li><b>Forgot to log?</b> Set the clock to 11:15 on Minor's phone with nothing logged. Open Med D under Coming up and tap <b>Taking it now</b>. It asks Yes or No for each earlier dose, then logs Med D.</li>
-      <li>On a grown-up's phone, <b>Email the schedule</b> (bottom of Today, or Week) sends today or the next 7 days, for one person or everyone you can see. In test mode nothing is emailed.</li>
+      <li>On a caregiver's phone, <b>Email the schedule</b> (bottom of Today, or Week) sends today or the next 7 days, for one person or everyone you can see. In test mode nothing is emailed.</li>
       <li>Setup has <b>Import meds from a sheet</b>. Copy rows from the Pepper's Meds import template (header row included) and paste them in.</li>
-      <li>Tapped <b>I took it</b> by mistake? Tap <b>Undo</b>. On a grown-up's phone, tap any entry in <b>Taken today</b>, or any day in <b>Week</b>, to fix it.</li>
+      <li>Tapped <b>I took it</b> by mistake? Tap <b>Undo</b>. On a caregiver's phone, tap any entry in <b>Taken today</b>, or any day in <b>Week</b>, to fix it.</li>
       <li>Skip a few doses, then tap <b>New day</b>. Yesterday's untaken doses show as missed in Week and the streak resets.</li>
       <li>On Parent 1's phone, try taking Pain Med A again right after a dose. The app stops and asks first, because it is every 6 h.</li>
-      <li>On a grown-up's phone, Minor's Today shows <b>Refill soon</b> for Med C. Setup shows pills left, instructions, the course's last day, and which days a med is taken.</li>
-      <li>The child's weekly summary goes out Sundays at 7 PM. Preview it from Week or Setup; move the test clock past Sunday 7 PM to see it "sent".</li>
+      <li>On a caregiver's phone, Minor's Today shows <b>Refill soon</b> for Med C. Setup shows pills left, instructions, the course's last day, and which days a med is taken.</li>
+      <li>Minor's weekly summary goes out Sundays at 7 PM. Preview it from Week or Setup; move the test clock past Sunday 7 PM to see it "sent".</li>
       <li>Tap <b>I just ate</b>. Med C starts a 15-minute timer and Med D moves to 2 hours after it.</li>
       <li>Use <b>+1 hour</b> and take Med E late. Watch Med D move again.</li>
       <li>Let a dose sit past its 30-minute on-time window to see the family heads-up.</li>
       <li>Tap the name at the end of the test bar (<b>Minor ⇄</b>) to switch to <b>Parent 1's phone</b>. Every family member's progress shows in a row at the top; tap one to open it.</li>
       <li>On Parent 1's phone, open <b>Parent 1</b> (surgery). Overnight doses show with no alarm.</li>
       <li>In <b>Setup</b>, turn Strict off for Pain Med B and see Pain Med A keep its own clock.</li>
-      <li>Each parent's own profile is private. On <b>Parent 1's phone</b>, open Parent 1, then Setup, and turn on <b>Who can see this profile</b> to share it.</li>
+      <li>Each caregiver's own profile is private. On <b>Parent 1's phone</b>, open Parent 1, then Setup, and turn on <b>Who can see this profile</b> to share it.</li>
     </ol>
     <p>All names, meds and times are made-up test data.</p>
   </aside><!--/TEST-->
@@ -295,14 +295,14 @@ const shareOf = p => p.shareWith || [];
 const isKidProfile = p => !!person(p.owner).kid;
 const isPrivate = p => !shareOf(p).length;
 const visible = () => S.profiles.filter(p => p.owner === S.viewer || shareOf(p).indexOf(S.viewer) >= 0);
-// Who may change a profile: an adult changes only their own; a child's profile is run by the parents it is shared with (and the child, behind the PIN).
+// Who may change a profile: a caregiver changes only their own; a dependent's profile is run by the caregivers it is shared with (and the dependent, behind the PIN).
 const canEdit = p => isKidProfile(p) ? (p.owner === S.viewer || shareOf(p).indexOf(S.viewer) >= 0) : p.owner === S.viewer;
 const medOf = (p, id) => p.meds.find(m => m.id === id);
 const unitOf = (p, id) => E.buildUnits(p).find(u => u.id === id);
 const groupsOf = p => p.groups || [];
 const pillsN = u => u.group ? u.members.length : 1;
 const memberNames = u => u.memberMeds.map(m => m.name).join(', ');
-const VERSION = PROD ? '1.0.1' : 'v19';
+const VERSION = PROD ? '1.0.2' : 'v20';
 function dur(ms) { const m = Math.max(0, Math.round(ms / MIN)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
 function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -471,7 +471,7 @@ function renderWelcome() {
   <label class="f" for="wname">Your first name</label><input type="text" id="wname" autocomplete="given-name" maxlength="40" value="${esc(S.wname || '')}">
   ${S.editErr ? `<p class="err">${esc(S.editErr)}</p>` : ''}
   <button class="big" data-act="welcome-go">Start</button>
-  <p class="note">Everything stays on this phone. You can add family members, like a child whose meds you manage, in Setup.</p></section>`;
+  <p class="note">Everything stays on this phone. In Setup you can add family members: dependents whose meds you help manage, and other caregivers.</p></section>`;
 }
 // Real app: one timer for the next thing that changes on screen, and only while the app is visible.
 // A seconds countdown on screen ticks once a second; "in 25 min" text updates once a minute.
@@ -649,13 +649,13 @@ function todayView(p) {
       html += `<section class="card"><p class="sub" style="margin:0">Next up</p><h2>${tf(nx.due)}</h2><p class="sub">${(l => l ? l + ' · ' : '')(nx.status === 'timer' ? 'after your meal' : nx.muted ? 'alarms paused' : nx.quiet ? 'overnight, no alarm' : LIVE.alarms ? 'alarm set' : '')}<span data-cd="${nx.due}" data-f="in"></span></p>` +
         grp.map(i => `<div class="med">${icon(i.med)}<div><div class="nm">${esc(i.med.name)}</div><div class="ds">${esc(descOf(i.med))}${i.beforeMin ? ' · ' + esc(beforeNote(i)) : ''}</div></div></div>`).join('') +
         `<div class="row2 solo"><button class="small" data-act="takenow" data-med="${esc(nx.medId)}" data-due="${nx.due}">Taking ${grp.length > 1 ? esc(nx.med.name) : 'it'} now</button></div></section>`;
-    } else if (!p.meds.length) html += `<section class="card"><h2>No medications yet</h2><p class="sub">A grown-up adds them in Setup.</p><button class="btn pri" data-act="tab" data-tab="setup">Go to Setup</button></section>`;
+    } else if (!p.meds.length) html += `<section class="card"><h2>No medications yet</h2><p class="sub">A caregiver adds them in Setup.</p><button class="btn pri" data-act="tab" data-tab="setup">Go to Setup</button></section>`;
     else if (anyRows.length) { /* only any-time pills left: their card below says what to do */ }
     else if (d.complete) html += `<section class="card"><h2>All done today</h2><p class="sub">Nice work. Pepper is full.${PROD ? '' : ' Tap New day in the test bar to test tomorrow.'}</p><button class="btn" data-act="dance">Do the happy dance again</button></section>`;
     else html += `<section class="card"><h2>Nothing due</h2><p class="sub">Eat something, then tap I just ate.</p></section>`;
   }
   html += anyCard(p, anyRows.filter(i => i.beforeEating), t, descOf) + anyCard(p, anyRows.filter(i => !i.beforeEating), t, descOf);
-  // Refill warnings: grown-ups only, so the child is not worried by them.
+  // Refill warnings: caregivers only, so the dependent is not worried by them.
   if (!isKid()) {
     const low = p.meds.filter(m => !finished(m) && supplyOf(p, m) && supplyOf(p, m).low);
     if (low.length) html += `<div class="alert soft" role="status">Refill soon: ${esc(low.map(m => { const s = supplyOf(p, m); return `${m.name}, ${s.left ? `about ${s.days} day${s.days === 1 ? '' : 's'} left (${s.left} pills)` : 'none left'}`; }).join('; '))}.</div>`;
@@ -743,12 +743,12 @@ function setupView(p) {
   }
   if (needsPin(p)) {
     const n = (S.pinEntry || '').length;
-    return `<div class="pin"><h2 style="margin:20px 0 0;font-size:26px">Grown-up setup</h2><p class="sub">Enter the PIN.${PROD ? '' : ` Test PIN: ${esc(S.pin)}`}</p><div class="dotsrow">${[0, 1, 2, 3].map(i => `<span class="pd ${i < n ? 'on' : ''}"></span>`).join('')}</div>${S.pinErr ? '<p class="err">That PIN did not match.</p>' : ''}<div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-act="pin" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('')}</div></div>`;
+    return `<div class="pin"><h2 style="margin:20px 0 0;font-size:26px">Caregiver setup</h2><p class="sub">Enter the PIN.${PROD ? '' : ` Test PIN: ${esc(S.pin)}`}</p><div class="dotsrow">${[0, 1, 2, 3].map(i => `<span class="pd ${i < n ? 'on' : ''}"></span>`).join('')}</div>${S.pinErr ? '<p class="err">That PIN did not match.</p>' : ''}<div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-act="pin" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('')}</div></div>`;
   }
   const others = people().filter(x => x.id !== p.owner);
   const grownups = people().filter(x => !x.kid);
   const shareBlock = isKidProfile(p)
-    ? `<label class="f">Grown-ups who help manage ${esc(p.name)}<small>They see the schedule, mark doses, change meds and get the texts. Keep at least one.</small></label>${grownups.map(o => `<label class="tog"><input type="checkbox" data-manage="${o.id}" ${shareOf(p).indexOf(o.id) >= 0 ? 'checked' : ''}><span><b>${esc(o.name)}</b></span></label>`).join('')}`
+    ? `<label class="f">Caregivers who help manage ${esc(p.name)}<small>They see the schedule, mark doses, change meds and get the texts. Keep at least one.</small></label>${grownups.map(o => `<label class="tog"><input type="checkbox" data-manage="${o.id}" ${shareOf(p).indexOf(o.id) >= 0 ? 'checked' : ''}><span><b>${esc(o.name)}</b></span></label>`).join('')}`
     : `<label class="f">Who can see this profile<small>Everyone off keeps it private to your phone. Anyone you turn on sees your schedule and check-offs and can mark a dose taken. Only you can change it.</small></label>${others.map(o => `<label class="tog"><input type="checkbox" data-share="${o.id}" ${shareOf(p).indexOf(o.id) >= 0 ? 'checked' : ''}><span><b>${esc(o.name)}</b></span></label>`).join('')}`;
   return `<h3 class="sec" style="margin-top:20px"><span>Medications for ${esc(p.name)}</span></h3>
   ${p.meds.map(m => `<div class="setrow${finished(m) ? ' done' : ''}"><div class="medrow">${icon(m, 3)}<div><div style="font-weight:800">${esc(m.name)} <span class="rule">${esc(doseLabel(m))}</span></div><div class="rule">${esc(ruleText(m, p))}</div>${m.note ? `<div class="rule">${esc(m.note)}</div>` : ''}</div><button class="btn" data-act="edit-med" data-id="${esc(m.id)}">Edit</button></div></div>`).join('')}
@@ -758,7 +758,7 @@ function setupView(p) {
   <p class="note">Name a group the way your family says it, like Morning pills or Night time pills. The pills in it share one time, one alarm and one I took it tap.</p>
   <h3 class="sec"><span>Profile</span></h3><div class="setrow">
   <label class="f" for="pname">Name</label><input type="text" id="pname" data-pf="name" value="${esc(p.name)}">
-  <label class="f">Daily picture<small>Adults may prefer the ring.</small></label><div class="seg">${[['squirrel', 'Pepper the squirrel'], ['ring', 'Progress ring']].map(([v, l]) => `<button data-act="style" data-v="${v}" aria-pressed="${p.style === v}">${l}</button>`).join('')}</div>
+  <label class="f">Daily picture<small>Some people prefer the ring.</small></label><div class="seg">${[['squirrel', 'Pepper the squirrel'], ['ring', 'Progress ring']].map(([v, l]) => `<button data-act="style" data-v="${v}" aria-pressed="${p.style === v}">${l}</button>`).join('')}</div>
   <label class="f">On-time window<small>A dose taken within this window still counts as on time and nothing is flagged. After it, the dose shows late${LIVE.sheet ? ' and the family gets a heads-up' : ''}.</small></label><div class="seg">${[15, 30, 45, 60].map(v => `<button data-act="grace" data-v="${v}" aria-pressed="${(p.graceMin == null ? 30 : p.graceMin) === v}">${v} min</button>`).join('')}</div>
   <label class="f">Start of the day<small>When daily meds can begin. Set times and every-few-hours meds keep their own times.</small></label><div class="seg"><button data-act="daymode" data-v="fixed" aria-pressed="${!p.wakeMode}">At a set time</button><button data-act="daymode" data-v="wake" aria-pressed="${!!p.wakeMode}">When they're up</button></div>
   ${p.wakeMode ? `<div class="inline" style="margin-top:8px"><span>Start anyway by</span><select class="in" data-pf="wakeBy" style="max-width:140px" aria-label="Start the day anyway by">${hourOpts(p.wakeBy || '11:00', false)}</select></div><p class="note">Tap I'm up in the morning; I just ate counts too. Morning meds start from then, and alarms can ring from then even before the alarm hours below. With no tap, the day starts at this time.</p>`
@@ -771,7 +771,7 @@ function setupView(p) {
   <div class="btns">${person(S.viewer).kid ? '<button class="btn" data-act="lock">Lock setup</button>' : ''}</div>
   ${familySetup()}
   ${phoneSetup()}
-  <p class="note">On a grown-up's phone setup is open. On a child's phone it sits behind the PIN.</p>`;
+  <p class="note">On a caregiver's phone setup is open. On a dependent's phone it sits behind the PIN.</p>`;
 }
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const weeklyOf = p => p.weekly || (p.weekly = { on: false, to: [p.owner], day: 0, time: '19:00' });
@@ -840,10 +840,10 @@ function familySetup() {
   if (person(S.viewer).kid) return '';
   const f = familyOf();
   const canDrop = x => x.id !== S.viewer && (x.kid || people().filter(y => !y.kid).length > 1);
-  return `<h3 class="sec"><span>Family members</span></h3><div class="setrow">${people().map(x => `<label class="f" for="pn-${x.id}">${x.kid ? 'Child' : 'Grown-up'}</label><div class="inline"><input type="text" class="grow" id="pn-${x.id}" data-pname="${x.id}" value="${esc(x.name)}">${canDrop(x) ? `<button class="btn" data-act="person-del" data-id="${x.id}" aria-label="Remove ${esc(x.name)}">Remove</button>` : ''}</div>`).join('')}
+  return `<h3 class="sec"><span>Family members</span></h3><div class="setrow">${people().map(x => `<label class="f" for="pn-${x.id}">${x.kid ? 'Dependent' : 'Caregiver'}</label><div class="inline"><input type="text" class="grow" id="pn-${x.id}" data-pname="${x.id}" value="${esc(x.name)}">${canDrop(x) ? `<button class="btn" data-act="person-del" data-id="${x.id}" aria-label="Remove ${esc(x.name)}">Remove</button>` : ''}</div>`).join('')}
   <div class="btns"><button class="btn pri" data-act="person-add">Add a person</button></div>
   <p class="note">Change any name here.${PROD ? '' : ' The test names are made up.'}</p>
-  <label class="f" for="pinin">Setup PIN on a child's phone<small>4 digits. Grown-ups' phones never ask for it.</small></label><input type="text" id="pinin" inputmode="numeric" maxlength="4" autocomplete="off" data-pin="1" value="${esc(S.pin)}" style="max-width:140px"></div>
+  <label class="f" for="pinin">Setup PIN on a dependent's phone<small>4 digits. Caregivers' phones never ask for it.</small></label><input type="text" id="pinin" inputmode="numeric" maxlength="4" autocomplete="off" data-pin="1" value="${esc(S.pin)}" style="max-width:140px"></div>
   ${LIVE.sheet ? `<h3 class="sec"><span>Family code and setup links</span></h3><div class="setrow">
   <p style="margin-top:0">Each phone joins the family by opening its own setup link once. The link carries the family code, so nobody types it.</p>
   <label class="f">Family code<small>Changed ${esc(df(f.changed))}</small></label><div style="font:700 17px/1.4 ui-monospace,monospace;letter-spacing:.04em;word-break:break-all">${esc(f.code)}</div>
@@ -883,7 +883,7 @@ function renderSheet() {
   let h = '';
   const p = prof();
   if (s.type === 'profiles') {
-    h = `<h2>Whose meds?</h2>${visible().map(x => `<button class="btn" style="width:100%;margin-top:8px;text-align:left" data-act="pick-profile" data-id="${x.id}">${esc(x.name)}${x.owner === S.viewer ? (isKidProfile(x) ? '' : isPrivate(x) ? ' · private' : ' · shared') : isKidProfile(x) ? '' : ' · shared with you'}${x.id === p.id ? ' · showing' : ''}</button>`).join('')}<p class="note">A grown-up's own profile stays on their phone unless they share it.</p>`;
+    h = `<h2>Whose meds?</h2>${visible().map(x => `<button class="btn" style="width:100%;margin-top:8px;text-align:left" data-act="pick-profile" data-id="${x.id}">${esc(x.name)}${x.owner === S.viewer ? (isKidProfile(x) ? '' : isPrivate(x) ? ' · private' : ' · shared') : isKidProfile(x) ? '' : ' · shared with you'}${x.id === p.id ? ' · showing' : ''}</button>`).join('')}<p class="note">A caregiver's own profile stays on their phone unless they share it.</p>`;
   } else if (s.type === 'dose') {
     const it = findItem(p, s.med, s.due); if (!it) return closeSheet();
     const m = it.med, t = now(), early = it.due - t;
@@ -900,7 +900,7 @@ function renderSheet() {
   } else if (s.type === 'skip') {
     const meds = s.meds.map(id => unitOf(p, id) || medOf(p, id)).filter(Boolean);
     const must = meds.filter(m => !m.canSkip);
-    h = `<h2>Skip ${esc(meds.map(m => m.name).join(' and '))}?</h2><p>The schedule moves on without ${meds.length > 1 ? 'them' : 'it'} and it shows as skipped.</p>${must.length ? `<p class="err">${esc(must.map(m => m.name).join(', '))} is marked must-take. Check with a grown-up first.</p>` : ''}<div class="btns"><button class="btn pri" data-act="skip-yes">Skip it</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
+    h = `<h2>Skip ${esc(meds.map(m => m.name).join(' and '))}?</h2><p>The schedule moves on without ${meds.length > 1 ? 'them' : 'it'} and it shows as skipped.</p>${must.length ? `<p class="err">${esc(must.map(m => m.name).join(', '))} is marked must-take. Check with a caregiver first.</p>` : ''}<div class="btns"><button class="btn pri" data-act="skip-yes">Skip it</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
   } else if (s.type === 'reset') {
     h = `<h2>Start over</h2><p>Both choices set the test clock to 8:50 AM today and clear every change.</p><div class="btns" style="flex-direction:column"><button class="btn pri" data-act="reset-empty">Clean start: no meds, no history</button><button class="btn" data-act="reset-yes">Sample meds and a week of history</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
   } else if (s.type === 'copy') {
@@ -921,7 +921,7 @@ function renderSheet() {
     const cu = s.cu || (s.cu = E.catchUp(p, now(), tgt && tgt.medId));
     const rows = cu.items, kid = isKid();
     s.ans = s.ans || rows.map(() => null);
-    const warn = s.warn ? `<p><b>${kid ? 'Wait. Check with a grown-up.' : 'Wait. This may be too soon.'}</b></p>` + s.warn.map(i => `<p class="err">${esc(issueText(i))}</p>`).join('') + `<p>${kid ? 'If you already took it, log it so the record is right. A grown-up will see it.' : 'Log it only if it was really taken. The record will show it was logged ahead of the plan.'}</p>` : '';
+    const warn = s.warn ? `<p><b>${kid ? 'Wait. Check with a caregiver.' : 'Wait. This may be too soon.'}</b></p>` + s.warn.map(i => `<p class="err">${esc(issueText(i))}</p>`).join('') + `<p>${kid ? 'If you already took it, log it so the record is right. A caregiver will see it.' : 'Log it only if it was really taken. The record will show it was logged ahead of the plan.'}</p>` : '';
     h = `<h2>${rows.length ? (tgt ? `Before ${esc(tgt.med.name)}: were these taken?` : 'Were these taken?') : `Log ${esc(tgt.med.name)} now?`}</h2>` +
       (rows.length ? `<p class="sub">Tap Yes or No for each.</p><div class="list">${rows.map((r, i) => `<div class="cu"><span class="nm">${icon(r.med)}${esc(r.med.name)}</span><div class="seg yn"><button data-act="cu-ans" data-i="${i}" data-v="yes" aria-pressed="${s.ans[i] === 'yes'}" aria-label="Yes, ${esc(r.med.name)} was taken">Yes</button><button data-act="cu-ans" data-i="${i}" data-v="no" aria-pressed="${s.ans[i] === 'no'}" aria-label="No, ${esc(r.med.name)} was not taken">No</button></div></div>`).join('')}</div>`
         : `<p>${tgt.status === 'meal' ? 'It normally waits for a meal and I just ate.' : tgt.status === 'wake' ? 'It normally waits until you tap I\'m up.' : tgt.status === 'wait' ? `It normally waits for ${esc(tgt.waitFor)}.` : `The app planned it for ${tf(tgt.due)}.`}</p>`) + warn +
@@ -963,12 +963,12 @@ function renderSheet() {
     const due = E.plan(p, t).items.filter(i => i.alarm);
     h = `<h2>Pause alarms</h2><p>For a movie or a meeting. Nothing rings until the time you pick. Doses still show on this screen and still count, so they can be taken quietly.</p>
     ${due.length ? `<p class="note">Next alarm: ${esc(due[0].med.name)} at ${tf(due[0].due)}.</p>` : ''}
-    ${isKid() ? `<p class="note">The grown-ups get a text saying alarms are paused.</p>` : ''}
+    ${isKid() ? `<p class="note">Your caregivers get a text saying alarms are paused.</p>` : ''}
     <div class="btns" style="flex-direction:column">${opts.map(([u, l]) => `<button class="btn${l === '2 hours' ? ' pri' : ''}" data-act="mute-go" data-until="${u}">${l}${l === 'Rest of today' ? '' : ` (until ${tf(u)})`}</button>`).join('')}<button class="btn" data-act="sheet-close">Cancel</button></div>`;
   } else if (s.type === 'safety') {
     const kid = isKid();
-    h = `<h2>${kid ? 'Wait. Check with a grown-up.' : 'Wait. This may be too soon.'}</h2>${s.issues.map(i => `<p class="err">${esc(issueText(i))}</p>`).join('')}
-    <p>${kid ? 'If you already took it, tap I already took it so the record is right. A grown-up will see it.' : 'Log it only if it was really taken. The record will show it.'}</p>
+    h = `<h2>${kid ? 'Wait. Check with a caregiver.' : 'Wait. This may be too soon.'}</h2>${s.issues.map(i => `<p class="err">${esc(issueText(i))}</p>`).join('')}
+    <p>${kid ? 'If you already took it, tap I already took it so the record is right. A caregiver will see it.' : 'Log it only if it was really taken. The record will show it.'}</p>
     <div class="btns" style="flex-direction:column"><button class="btn pri" data-act="safety-no">${kid ? 'I have not taken it' : 'Not yet. Cancel.'}</button><button class="btn" data-act="safety-yes">${kid ? 'I already took it' : 'It was taken. Log it.'}</button></div>`;
   } else if (s.type === 'fix') {
     const e = p.log[s.i]; if (!e) return closeSheet();
@@ -986,8 +986,8 @@ function renderSheet() {
     h = `<h2>Did you take ${esc(its.map(i => i.med.name).join(' and '))} before eating?</h2><p>It works best right before a meal.</p><div class="btns" style="flex-direction:column"><button class="btn pri" data-act="ate-took">Yes, before I ate</button><button class="btn" data-act="sheet-close">No, not this time</button></div>`;
   } else if (s.type === 'person-add') {
     h = `<h2>Add a person</h2><label class="f" for="newname">Name</label><input type="text" id="newname" value="${esc(s.name || '')}" placeholder="What the family calls them">
-    <label class="f">They are</label><div class="seg"><button data-act="newkind" data-v="kid" aria-pressed="${!!s.kid}">A child</button><button data-act="newkind" data-v="adult" aria-pressed="${!s.kid}">A grown-up</button></div>
-    <p class="note">${s.kid ? "A child's profile is shared with every grown-up, and setup on their phone sits behind the PIN." : "A grown-up's profile starts private to their own phone."}</p>${S.editErr ? `<p class="err">${esc(S.editErr)}</p>` : ''}
+    <label class="f">They are</label><div class="seg"><button data-act="newkind" data-v="kid" aria-pressed="${!!s.kid}">A dependent</button><button data-act="newkind" data-v="adult" aria-pressed="${!s.kid}">A caregiver</button></div>
+    <p class="note">${s.kid ? "A dependent's profile is shared with every caregiver, and setup on their phone sits behind the PIN." : "A caregiver's profile starts private to their own phone."}</p>${S.editErr ? `<p class="err">${esc(S.editErr)}</p>` : ''}
     <div class="btns"><button class="btn pri" data-act="person-save">Add</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
   } else if (s.type === 'person-del') {
     const x = person(s.id);
@@ -1658,11 +1658,11 @@ document.addEventListener('change', ev => {
   const el = ev.target, p = prof();
   if (el.dataset.pf === 'name') { setName(p.owner, el.value); lastBand = ''; save(); render(); return; }
   if (el.dataset.pname) { setName(el.dataset.pname, el.value); lastBand = ''; save(); render(); return; }
-  if (el.dataset.pin) { const v = el.value.trim(); if (/^\d{4}$/.test(v)) { S.pin = v; save(); toast('PIN changed.', `Setup on a child's phone now needs ${v}.`); } else { el.value = S.pin; toast('The PIN must be 4 digits.', ''); } return; }
+  if (el.dataset.pin) { const v = el.value.trim(); if (/^\d{4}$/.test(v)) { S.pin = v; save(); toast('PIN changed.', `Setup on a dependent's phone now needs ${v}.`); } else { el.value = S.pin; toast('The PIN must be 4 digits.', ''); } return; }
   if (el.dataset.schedto && S.sheet) { const id = el.dataset.schedto; S.sheet.other = $('#schedother').value; S.sheet.to = el.checked ? S.sheet.to.concat([id]) : S.sheet.to.filter(x => x !== id); renderSheet(); return; }
   if (el.dataset.manage) {
     const id = el.dataset.manage, cur = shareOf(p);
-    if (!el.checked && cur.filter(x => x !== id).length === 0) { el.checked = true; toast('Keep at least one grown-up.', ''); return; }
+    if (!el.checked && cur.filter(x => x !== id).length === 0) { el.checked = true; toast('Keep at least one caregiver.', ''); return; }
     p.shareWith = el.checked ? cur.filter(x => x !== id).concat([id]) : cur.filter(x => x !== id);
     p.textTo = el.checked ? p.textTo.filter(x => x !== id).concat([id]) : p.textTo.filter(x => x !== id);
     if (p.weekly) p.weekly.to = p.weekly.to.filter(x => x === p.owner || p.shareWith.indexOf(x) >= 0);

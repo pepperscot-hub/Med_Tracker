@@ -114,7 +114,7 @@ async def main():
         await click('.sheet [data-act=takenow], .sheet [data-act=take-one]')
         if await has('[data-act=catchup-go]'): await click('[data-act=catchup-go]')
         sh = await txt('.sheet') if await has('.sheet') else ''
-        check('Check with a grown-up' in sh and 'I already took it' in sh, 'F4 child sees "Check with a grown-up"')
+        check('Check with a caregiver' in sh and 'I already took it' in sh, 'F4 dependent sees "Check with a caregiver"')
         await click('[data-act=safety-no], .sheet [data-act=sheet-close]')
         # ---------- G. Before eating ----------
         await phone_to('Parent 1'); await profile('kid'); await tab('setup'); await click('[data-act=add-med]')
