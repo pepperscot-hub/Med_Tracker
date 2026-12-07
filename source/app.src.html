@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pepper's Med Tracker</title>
+<meta name="apple-mobile-web-app-title" content="Pepper's Med Tracker">
+<!--PRODHEAD-->
+<!--TEST--><link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"><!--/TEST-->
+<style>
+/* VOICE: warm and calm, very few words; a child can run it, a parent can trust it
+   IDEA: a squirrel's acorn trail: every dose today is an acorn to eat
+   PICTURE: the live Today screen itself: acorn trail band over one big Take-now card
+   COLOUR+TYPE: sky-blue band under a leaf canopy, leaf-green boxes, bark-brown branch and ink, red only for late; Nunito
+   LAYOUT: one phone column (max 440px) centered; test controls on top, tips beside it on wide screens */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111811);--ink:light-dark(#1f2a19,#eef3ea);--mute:light-dark(#5b6853,#a9b8a2);
+--card:light-dark(#f1f7ed,#1c261b);--line:light-dark(#dae7d4,#30402d);
+--sky:light-dark(#a7dbf5,#173650);--sky2:light-dark(#e2f4fd,#21506e);--onsky:light-dark(#1d2b17,#eef7ff);
+--leafbox:light-dark(#3c8a3c,#3f8a3b);--leafhi:light-dark(#62b055,#55a04c);--leafdk:light-dark(#2d6b2e,#265525);--bark:light-dark(#6e4423,#7a5030);
+--leaf:light-dark(#2c7a45,#5cbf7d);--late:light-dark(#b42f27,#ff8073);--sun:#f7c948;--bar:light-dark(#1f2a19,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:light-dark(#e8f1f5,#0a0f0a);color:var(--ink);font:16px/1.45 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.testbar{background:var(--bar);color:#f6eadf;font-size:14px;padding:8px 10px 10px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));width:100%;max-width:440px;z-index:21;border-radius:18px 18px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.18)}
+.testbar .clkbtn{font-weight:800;font-variant-numeric:tabular-nums;border-style:dashed}
+.testbar input[type=time]{background:transparent;color:#f6eadf;border:1px solid #6b5546;border-radius:99px;padding:4px 8px;min-height:36px;font:inherit;font-size:14px;font-weight:800;color-scheme:dark;max-width:132px}
+.tbrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center}
+.tbrow+.tbrow{margin-top:6px}
+.testbar .ver{opacity:.6;font-size:12px}
+.tbmsg{margin:0 auto 8px;max-width:420px;background:#f6eadf;color:#1f2a19;border-radius:14px;padding:8px 12px;font-weight:800;text-align:center}
+.tbmsg small{display:block;font-weight:600;opacity:.85}
+.tbask{font-weight:800}
+.testbar .go{background:var(--sun);border-color:var(--sun);color:#1f2a19;font-weight:900;padding:5px 18px}
+.testbar b{letter-spacing:.02em;color:var(--sun)}
+.testbar .clk{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.testbar button,.testbar select{border:1px solid #6b5546;border-radius:99px;padding:5px 8px;min-height:36px;background:transparent;color:#f6eadf;font-size:13px}
+.testbar select{appearance:none;padding-right:12px}
+.wrap{position:relative;padding:0}
+.phone{width:100%;max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:230px;box-shadow:0 0 0 1px var(--line)}
+.notes{display:none;color:var(--mute);font-size:15px}
+.notes h3{color:var(--ink);margin:0 0 8px;font-size:18px}.notes li{margin:0 0 10px}
+@media(min-width:900px){.phone{border-radius:0 0 28px 28px;overflow:hidden}}
+@media(min-width:1120px){.notes{display:block;position:absolute;top:320px;left:calc(50% + 250px);width:280px}}
+.band{background:linear-gradient(var(--sky),var(--sky2));color:var(--onsky);padding:max(46px,calc(env(safe-area-inset-top) + 16px)) 28px 26px 16px;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+.band::before{content:'';position:absolute;z-index:1;left:-20px;right:-20px;top:0;height:42px;pointer-events:none;background:radial-gradient(circle at 50% 8px,var(--leafhi) 9px,transparent 10px) 12px 0/44px 42px repeat-x,radial-gradient(circle at 50% 4px,var(--leafbox) 21px,transparent 22px) 0 0/44px 42px repeat-x,radial-gradient(circle at 50% 0,var(--leafdk) 23px,transparent 24px) 22px 0/44px 42px repeat-x,linear-gradient(var(--leafdk),var(--leafdk)) 0 0/100% 10px no-repeat}
+.trunk{position:absolute;z-index:0;right:0;top:0;bottom:0;width:16px;background:linear-gradient(90deg,var(--bark),#4a2d16)}
+.top,.trail,.cap,.ring,.famwrap{position:relative;z-index:2}
+.lf{position:absolute;width:18px;height:10px;border-radius:0 10px 0 10px;background:var(--leafbox)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fam{display:flex;gap:8px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+.fc{flex:none;min-width:124px;text-align:left;background:var(--leafbox);color:#fff;border-radius:16px;padding:8px 12px;min-height:44px;box-shadow:0 2px 0 var(--leafdk)}
+.fc.on{background:#fff;color:#1f2a19;box-shadow:inset 0 0 0 3px var(--leafbox)}
+.fc b{display:block;font-size:14px}.fc span{display:block;font-weight:900;font-size:19px;line-height:1.1}.fc small{display:block;font-size:12px;font-weight:700;opacity:.9;white-space:nowrap}
+.fc.bad small::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;margin-right:5px;vertical-align:middle}
+.chip{display:flex;align-items:center;gap:6px;font-weight:800;font-size:20px;padding:6px 12px 6px 8px;border-radius:99px;background:var(--leafbox);min-height:44px;color:#fff;box-shadow:0 2px 0 var(--leafdk)}
+.streak{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;white-space:nowrap}
+.trail{position:relative;height:96px;margin-top:10px}
+.branch{position:absolute;left:0;right:-14px;bottom:13px;height:9px;border-radius:8px 0 0 8px;background:var(--bark)}
+.acorns{position:absolute;inset:0 26px 0 0;display:grid;align-items:end;padding-bottom:18px}
+.acorn{justify-self:center;width:30px;height:35px;transition:opacity .4s,transform .4s}
+.acorn.eaten{opacity:0;transform:scale(.4)}
+.acorn.skip{opacity:.35;filter:grayscale(1)}
+.acorn.miss{opacity:.5;filter:grayscale(1) brightness(1.6)}
+.sq{position:absolute;bottom:16px;width:72px;height:58px;transform:translateX(-50%);transition:left .8s cubic-bezier(.5,1.6,.5,1)}
+.sq.hop{animation:hop .6s ease}
+@keyframes hop{30%{transform:translate(-50%,-22px) rotate(-6deg)}60%{transform:translate(-50%,0)}}
+.cap{font-weight:700;font-size:15px;opacity:.95;margin-top:2px}
+.ring{display:flex;align-items:center;gap:16px;margin-top:12px}
+.ring svg{width:96px;height:96px;flex:none}.ring strong{font-size:28px;line-height:1.05;display:block}
+.confetti{position:absolute;z-index:3;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(240px) rotate(540deg);opacity:0}}
+.yay{position:absolute;z-index:3;left:50%;top:54px;transform:translateX(-50%);background:#fff;color:#1f2a19;border-radius:22px;padding:10px 24px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:popc 4.2s ease forwards;white-space:nowrap}
+.yay strong{display:block;font-size:40px;line-height:1;font-weight:900;color:#2d6b2e}.yay span{font-weight:800;font-size:15px}
+@keyframes popc{0%{transform:translateX(-50%) scale(.3);opacity:0}10%{transform:translateX(-50%) scale(1.15);opacity:1}18%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+.sq.dance svg{animation:dance .5s ease-in-out 8;transform-origin:50% 100%}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(0) scaleX(1)}25%{transform:translateY(-18px) rotate(-14deg) scaleX(1)}50%{transform:translateY(0) rotate(0) scaleX(-1)}75%{transform:translateY(-18px) rotate(14deg) scaleX(-1)}}
+.bubble{position:absolute;bottom:62px;right:34px;background:#fff;color:#1f2a19;font-weight:900;font-size:26px;padding:4px 14px;border-radius:18px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.15);animation:pop 4.2s ease forwards}
+.bubble::after{content:'';position:absolute;right:16px;bottom:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.pc{display:inline-flex;align-items:center;flex:none}.pc .pill{width:30px;height:30px}.pc .pill+.pill{margin-left:-12px}
+.card .pc .pill{width:38px;height:38px}.card .pc .pill+.pill{margin-left:-9px}.pc .more{font-weight:900;font-size:13px;margin-left:4px;color:var(--mute)}
+.rowbtns{display:flex;gap:8px;margin-top:8px}.rowbtns .btn{min-height:44px;padding:8px 18px}
+.nmbtn{text-align:left;padding:0}
+details.fold{margin-top:14px;border-top:1px solid var(--line)}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 4px;min-height:52px;font-weight:800;color:var(--mute)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .ar{display:inline-block;transition:transform .2s;margin-right:6px}details.fold[open]>summary .ar{transform:rotate(90deg)}
+details.fold>summary b{color:var(--ink);font-size:17px}
+.it .pc .pill{width:22px;height:22px}.it .pc .pill+.pill{margin-left:-11px}.medrow .pc .pill{width:24px;height:24px}.medrow .pc .pill+.pill{margin-left:-12px}
+@keyframes pop{0%{transform:scale(.5);opacity:0}15%{transform:scale(1.1);opacity:1}80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.sq,.acorn{transition:none}.sq.hop,.confetti,.yay,.bubble,.sq.dance svg{animation:none}}
+main{padding:0 14px}
+.card{background:var(--card);border-radius:24px;padding:18px;margin-top:-14px;position:relative;box-shadow:0 8px 24px rgba(20,50,30,.12)}
+.card h2{margin:0 0 4px;font-size:30px;line-height:1.05;font-weight:900}
+.card .sub{color:var(--mute);font-weight:700;margin:0 0 12px}
+.med{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.med:first-of-type{border-top:0}
+.med .nm{font-weight:800;font-size:19px;line-height:1.15}.med .ds{color:var(--mute);font-size:14px;font-weight:600}
+.pill{width:44px;height:44px;flex:none}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+.tag.late{background:var(--late);color:#fff}.tag.ok{background:var(--leaf);color:#fff}
+.big{width:100%;min-height:64px;border-radius:20px;font-weight:900;font-size:22px;background:var(--leaf);color:#fff;margin-top:12px}
+.big:active{transform:scale(.98)}
+.small{min-height:44px;padding:8px 14px;border-radius:14px;font-weight:800;color:var(--mute)}
+.row2{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.meal{width:100%;min-height:60px;margin-top:14px;border-radius:20px;background:var(--sun);color:#1f2a19;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;gap:10px}
+.timers{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.timer{background:var(--card);border:2px solid var(--sun);border-radius:14px;padding:6px 12px;font-weight:800;font-variant-numeric:tabular-nums}
+.alert{margin-top:12px;background:var(--late);color:#fff;border-radius:16px;padding:12px 14px;font-weight:700}
+.alert.soft{background:#fff4d6;color:#5a4200;border:2px solid #f2c94c}
+.alert + .card{margin-top:12px}.alert .btns{margin:8px 0 0}
+.undo + .card{margin-top:12px}
+.row2.solo{justify-content:center}
+.cu{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line,#e3e8df)}
+.cu .nm{display:flex;align-items:center;gap:8px;font-weight:800}
+.cu .seg.yn{flex-wrap:nowrap}
+.cu .seg.yn button{min-width:66px}
+ul.imp{margin:6px 0 0;padding-left:20px;line-height:1.45}
+ul.imp .muted{color:var(--mute)}
+.inline .grow{flex:1;min-width:0;width:auto}
+.undo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:8px 8px 8px 14px;border-radius:16px;background:#e8f1fb;color:#1d3d5c;font-weight:700}
+.undo .btn{min-height:44px;padding:8px 18px}
+.ds.note1{color:#6a4b00;font-weight:700}
+.setrow.done{opacity:.62}
+button.wk{width:100%;text-align:left;min-height:48px}
+label.mini{display:flex;flex-direction:column;gap:4px;font-weight:700;color:var(--mute);font-size:14px}
+.seg.days button{min-width:52px;padding:8px 6px}
+h3.sec{font-size:15px;color:var(--mute);margin:22px 4px 6px;font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.list{background:var(--bg)}
+.it{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.it .tm{font-weight:900;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.it .tm small{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.it .nm{font-weight:800;display:flex;align-items:center;gap:8px}.it .why{font-size:13px;color:var(--mute);font-weight:600}.it .why.warn{color:var(--late);font-weight:800}
+.it .pill{width:26px;height:26px}
+.bell{width:20px;height:20px;color:var(--mute)}
+.empty{color:var(--mute);padding:10px 4px;font-weight:600}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+.tabs button{min-height:64px;font-weight:800;color:var(--mute);font-size:15px}
+.tabs button[aria-current=page]{color:var(--leaf)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-14px;position:relative}
+.stat div{background:var(--card);border-radius:18px;padding:12px;text-align:center;box-shadow:0 6px 18px rgba(20,50,30,.1)}
+.stat strong{display:block;font-size:clamp(22px,7vw,30px);font-weight:900;line-height:1.1}.stat span{font-size:13px;color:var(--mute);font-weight:700}
+.wk{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.wk b{white-space:nowrap}.wk .n{text-align:right;color:var(--mute);font-weight:700;font-variant-numeric:tabular-nums}
+.dots{display:flex;flex-wrap:wrap;gap:5px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--leaf)}
+.dot.late{background:var(--sun)}.dot.skipped{background:var(--mute);opacity:.5}.dot.missed{background:transparent;border:2px solid var(--late)}.dot.pend{background:transparent;border:2px dashed var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);font-weight:700;margin:10px 4px}
+.legend span{display:flex;align-items:center;gap:5px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute)}
+.btn{min-height:48px;border-radius:16px;padding:10px 16px;font-weight:800;background:var(--card);border:2px solid var(--line)}
+.btn.pri{background:var(--leafbox);color:#fff;border-color:var(--leafbox)}.btn.danger{color:var(--late)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.setrow{background:var(--card);border-radius:18px;padding:14px;margin-top:10px}
+.setrow .rule{font-size:14px;color:var(--mute);font-weight:600}
+.medrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
+.medrow .pill{width:34px;height:34px}
+label.f{display:block;font-weight:800;margin:14px 0 6px}
+.f small{display:block;font-weight:600;color:var(--mute);font-size:13px}
+input[type=text],input[type=email],input[type=number],input[type=time],input[type=date],select.in{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+input[type=number]{max-width:110px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);font-weight:800}
+.seg button[aria-pressed=true]{background:var(--leafbox);border-color:var(--leafbox);color:#fff}
+.inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.tog{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;border:2px solid var(--line);margin-top:8px;cursor:pointer}
+.tog input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:var(--leafbox)}
+.tog>span{display:block}.tog small{display:block;font-weight:600;color:var(--mute);font-size:13px;margin-top:2px}
+.err{color:var(--late);font-weight:800;margin-top:10px}
+.pin{text-align:center;padding:30px 10px}
+.pin .dotsrow{display:flex;justify-content:center;gap:14px;margin:18px 0}
+.pin .pd{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink)}.pin .pd.on{background:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}
+.keys button{height:66px;border-radius:50%;background:var(--card);font-size:26px;font-weight:800}
+.scrim{position:fixed;inset:0;background:rgba(20,10,4,.5);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:440px;max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 6px;font-size:26px;line-height:1.1;font-weight:900}
+.sheet p{margin:6px 0}
+textarea{width:100%;min-height:180px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px;font:14px/1.4 ui-monospace,monospace}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 16px;font-weight:700;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast small{display:block;font-weight:600;opacity:.8;margin-top:4px}
+.note{font-size:13px;color:var(--mute);font-weight:600;margin:14px 4px}
+/* Real app only: no test bar, so less room at the bottom; the toast sits above the tabs. */
+body.prod .phone{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+body.prod .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+.upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);width:min(420px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 12px 10px 16px;font-weight:800;z-index:45;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.upd .btn{background:var(--sun);color:#1f2a19;border:0;min-height:44px}
+input[type=file]{width:100%;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:14px;background:var(--card);font-size:15px}
+.welcome{padding:26px 18px}
+.welcome h2{font-size:28px;line-height:1.15;margin:0 0 8px;font-weight:900}
+.steps{margin:10px 0 0;padding-left:22px}.steps li{margin:0 0 10px;font-weight:700}
+</style>
+</head>
+<body>
+<!--TEST--><div class="testbar" id="testbar"></div><!--/TEST-->
+<div class="wrap">
+  <div class="phone">
+    <div class="band" id="band"></div>
+    <main id="view"></main>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+  <!--TEST--><aside class="notes">
+    <h3>Things to try</h3>
+    <ol>
+      <li>The test bar sits at the bottom of the screen. The clock only moves when you tap it. Tap the time (✎) to set any time; <b>Next ▸</b> jumps to the next dose or meal; <b>New day</b> starts tomorrow at your start time; <b>Reset</b> offers a clean start with no meds.</li>
+      <li>The child's <b>Night time pills</b> group puts Med F and Med G on one card with one tap. Make your own in Setup under <b>Pills taken together</b>.</li>
+      <li>Only the next dose stays open on Today. Tap <b>Coming up</b> or <b>Taken today</b> to open them.</li>
+      <li>In Setup, an every-few-hours med can start <b>At a set time</b>, like Tylenol 3 hours after Advil.</li>
+      <li>On <b>Parent 2's phone</b>: Med H is taken 30 minutes <b>Before meals</b> (11:30 for a 12:00 lunch). After it is taken, a card shows when it is OK to eat. Med J is <b>Any time</b>: no alarm, it waits on the Today screen until it is checked off.</li>
+      <li>Names are placeholders. Change them in Setup under <b>Family members</b>, where you can also add or remove a person and change the child's PIN. The family code and each phone's setup links are there too.</li>
+      <li>On <b>Parent 2's phone</b> the day starts <b>when they're up</b>. Tap <b>I'm up</b>, then <b>I just ate</b>: Morning pills come due 15 minutes after eating, whatever time that is. Setup has the choice under Start of the day.</li>
+      <li>Going to a movie? <b>Pause alarms</b> on Today keeps them quiet for 1 to 3 hours or the rest of the day. Doses still show and still count. On a child's phone the grown-ups get a text.</li>
+      <li><b>Forgot to log?</b> Set the clock to 11:15 on Minor's phone with nothing logged. Open Med D under Coming up and tap <b>Taking it now</b>. It asks Yes or No for each earlier dose, then logs Med D.</li>
+      <li>On a grown-up's phone, <b>Email the schedule</b> (bottom of Today, or Week) sends today or the next 7 days, for one person or everyone you can see. In test mode nothing is emailed.</li>
+      <li>Setup has <b>Import meds from a sheet</b>. Copy rows from the Pepper's Pill Tracker import template (header row included) and paste them in.</li>
+      <li>Tapped <b>I took it</b> by mistake? Tap <b>Undo</b>. On a grown-up's phone, tap any entry in <b>Taken today</b>, or any day in <b>Week</b>, to fix it.</li>
+      <li>Skip a few doses, then tap <b>New day</b>. Yesterday's untaken doses show as missed in Week and the streak resets.</li>
+      <li>On Parent 1's phone, try taking Pain Med A again right after a dose. The app stops and asks first, because it is every 6 h.</li>
+      <li>On a grown-up's phone, Minor's Today shows <b>Refill soon</b> for Med C. Setup shows pills left, instructions, the course's last day, and which days a med is taken.</li>
+      <li>The child's weekly summary goes out Sundays at 7 PM. Preview it from Week or Setup; move the test clock past Sunday 7 PM to see it "sent".</li>
+      <li>Tap <b>I just ate</b>. Med C starts a 15-minute timer and Med D moves to 2 hours after it.</li>
+      <li>Use <b>+1 hour</b> and take Med E late. Watch Med D move again.</li>
+      <li>Let a dose sit past its 30-minute on-time window to see the family heads-up.</li>
+      <li>Tap the name at the end of the test bar (<b>Minor ⇄</b>) to switch to <b>Parent 1's phone</b>. Every family member's progress shows in a row at the top; tap one to open it.</li>
+      <li>On Parent 1's phone, open <b>Parent 1</b> (surgery). Overnight doses show with no alarm.</li>
+      <li>In <b>Setup</b>, turn Strict off for Pain Med B and see Pain Med A keep its own clock.</li>
+      <li>Each parent's own profile is private. On <b>Parent 1's phone</b>, open Parent 1, then Setup, and turn on <b>Who can see this profile</b> to share it.</li>
+    </ol>
+    <p>All names, meds and times are made-up test data.</p>
+  </aside><!--/TEST-->
+</div>
+<div id="layer"></div>
+<div id="toastbox"></div>
+<div id="updbox"></div>
+<script>/*ENGINE*/</script>
+<script>/*IMPORTER*/</script>
+<script>
+{
+const E = window.MedEngine, IM = window.MedImport, MIN = E.MIN, HR = E.HR, DAY = E.DAY;
+// Build mode. The prototype on claude.ai has a test clock and a sample family; the real app (PROD)
+// uses the phone's own clock and starts empty. build.js sets this.
+const PROD = /*PROD*/false;
+// What the real app has switched on so far. Stage 1 is the app on one phone. Alarms and texts arrive with
+// the Shortcut (stage 2); sharing between phones and the emails arrive with the family Sheet (stage 3).
+// The prototype shows every feature in test mode.
+const LIVE = PROD ? { alarms: false, texts: false, sheet: false } : { alarms: true, texts: true, sheet: true };
+// The real app's storage key never changes, so every update finds the data already on the phone.
+const KEY = PROD ? 'peppers-med-tracker' : 'medtracker-proto-v04';
+// Data version: raised only when the saved data's shape changes. migrate() upgrades older data in place.
+const DATA_VERSION = 1;
+// Family members. Names are placeholders and can all be changed in Setup; ids never change, so history keeps working after a rename.
+const DEFAULT_PEOPLE = [{ id: 'kid', name: 'Minor', kid: true }, { id: 'p1', name: 'Parent 1' }, { id: 'p2', name: 'Parent 2' }];
+const people = () => S.people || (S.people = JSON.parse(JSON.stringify(DEFAULT_PEOPLE)));
+const COLORS = ['#d93a2b', '#2f6fd6', '#f2b441', '#2f8a4f', '#8a4fd6', '#e67aa8', '#6b7780', '#f07c2a'];
+let S, toastTimer, celebrateTimer, lastBand = '';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Prototype: test clock, paused, moves only when a test button is tapped. Real app: the phone's clock.
+const now = () => PROD ? Date.now() : S.simBase;
+const tf = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const df = t => new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const hm12 = s => tf(E.clock(E.dayStart(Date.now()), s));
+const person = id => people().find(p => p.id === id) || { name: '?' };
+// Doses record who logged them by id; older entries may hold a plain name.
+const byName = by => !by || by === 'auto' ? '' : people().some(x => x.id === by) ? person(by).name : by;
+const isKid = () => !!person(S.viewer).kid;
+// Pills used per day by a med (from its own timing, or its group's), for the refill estimate.
+function perDayOf(p, m) {
+  const fs = groupsOf(p).filter(g => (g.members || []).indexOf(m.id) >= 0).map(g => g.freq);
+  const one = f => !f ? 0 : f.type === 'every' ? Math.min(24 / f.hours, m.maxPerDay || 24 / f.hours) : f.type === 'fixed' ? (f.times || []).length : f.type === 'before' ? (f.meals || []).length : (f.count || 1);
+  const n = (fs.length ? fs.reduce((a, f) => a + one(f), 0) : one(m.freq)) * qtyOf(m);
+  return m.days && m.days.length ? n * m.days.length / 7 : n;
+}
+function supplyOf(p, m) {
+  if (m.onHand == null || m.onHand === '') return null;
+  const used = (p.log || []).filter(e => e.medId === m.id && e.kind === 'taken' && e.t > (m.onHandAt || 0)).length * qtyOf(m);
+  const left = Math.max(0, m.onHand - used), pd = perDayOf(p, m);
+  return { left, days: pd ? Math.floor(left / pd) : null, low: pd ? left / pd <= (m.refillDays || 7) : false };
+}
+const todayKey = () => E.dayKey(now());
+const finished = m => m.until && m.until < todayKey();
+const notYet = m => m.from && m.from > todayKey();
+function closeAll() { let n = 0; S.profiles.forEach(x => { n += E.closeOut(x, now()); }); if (n) save(); return n; }
+// One name per person: renaming a person renames their profile too.
+function setName(id, name) { const v = String(name || '').trim(); if (!v) return; person(id).name = v; S.profiles.forEach(x => { if (x.owner === id) x.name = v; }); }
+const prof = () => S.profiles.find(p => p.id === S.profileId);
+const shareOf = p => p.shareWith || [];
+const isKidProfile = p => !!person(p.owner).kid;
+const isPrivate = p => !shareOf(p).length;
+const visible = () => S.profiles.filter(p => p.owner === S.viewer || shareOf(p).indexOf(S.viewer) >= 0);
+// Who may change a profile: an adult changes only their own; a child's profile is run by the parents it is shared with (and the child, behind the PIN).
+const canEdit = p => isKidProfile(p) ? (p.owner === S.viewer || shareOf(p).indexOf(S.viewer) >= 0) : p.owner === S.viewer;
+const medOf = (p, id) => p.meds.find(m => m.id === id);
+const unitOf = (p, id) => E.buildUnits(p).find(u => u.id === id);
+const groupsOf = p => p.groups || [];
+const pillsN = u => u.group ? u.members.length : 1;
+const memberNames = u => u.memberMeds.map(m => m.name).join(', ');
+const VERSION = PROD ? '1.0' : 'v19';
+function dur(ms) { const m = Math.max(0, Math.round(ms / MIN)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
+function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// What gets saved: everything except screen-only state (open sheets, drafts, messages).
+const saved = () => Object.assign({}, S, { simBase: now(), realBase: 0, unlocked: false, sheet: null, draft: null, gdraft: null, msg: null, resetAsk: false, clockAsk: false, weeklyNote: null, pending: null, pinEntry: '', skipInstall: undefined, app: 'ppt', dv: Math.max(S.dv || 0, DATA_VERSION), appVer: VERSION });
+let saveWarned = false;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(saved())); saveWarned = false; }
+  catch (e) { if (PROD && !saveWarned) { saveWarned = true; toast('Could not save on this phone.', 'The phone may be out of space. Free some space, then try again. Save a backup from Setup if you can.'); } }
+}
+// Safety copies: the saved data exactly as it was before an update, a restore or a migration. The newest 3 are kept.
+function keepCopy(raw, why) {
+  try {
+    localStorage.setItem(`${KEY}-copy-${Date.now()}-${why}`, raw);
+    const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(KEY + '-copy-') === 0) ks.push(k); }
+    ks.sort((a, b) => +b.split('-copy-')[1].split('-')[0] - +a.split('-copy-')[1].split('-')[0]).slice(3).forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+}
+// Each step upgrades saved data by one data version. Steps are only ever added, never changed or removed,
+// so a phone that skipped several updates still runs every step, in order, and keeps all of its data.
+const MIGRATIONS = [
+  // 0 -> 1: the first real-app data shape. Fill in anything an early copy might lack.
+  s => {
+    s.people = s.people || []; s.profiles = s.profiles || []; s.emails = s.emails || {};
+    s.profiles.forEach(p => { p.meds = p.meds || []; p.groups = p.groups || []; p.log = p.log || []; p.meals = p.meals || []; p.shareWith = p.shareWith || []; p.textTo = p.textTo || []; });
+    s.dv = 1;
+  }
+];
+function migrate(s) { while ((s.dv || 0) < DATA_VERSION) MIGRATIONS[s.dv || 0](s); return s; }
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { return null; }
+  if (!raw) return null;
+  try {
+    const s = JSON.parse(raw);
+    if (!PROD) { if (s && s.v === 4) { s.realBase = Date.now(); return s; } return null; }
+    if (!s || s.app !== 'ppt' || !Array.isArray(s.profiles)) throw new Error('not ours');
+    // Before an update touches anything, keep a copy of the data exactly as the last version left it.
+    if ((s.dv || 0) < DATA_VERSION || s.appVer !== VERSION) keepCopy(raw, 'before-' + (s.appVer || 'old'));
+    return migrate(s);
+  } catch (e) {
+    // Never write over data this version cannot read: set it aside first.
+    if (PROD) { try { localStorage.setItem(`${KEY}-unreadable-${Date.now()}`, raw); } catch (e2) {} }
+    return null;
+  }
+}
+// The real app starts empty and asks whose phone it is.
+function fresh() {
+  return { v: 4, app: 'ppt', dv: DATA_VERSION, appVer: VERSION, viewer: null, profileId: null, tab: 'today', unlocked: true, profiles: [], people: [], family: null, pin: '1234', celebrated: '', emails: {}, created: Date.now() };
+}
+const newId = pre => pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const isStandalone = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+
+function seed(startAt) {
+  const st = new Date(E.clock(E.dayStart(Date.now()), startAt || '08:50'));
+  const start = st.getTime(), d0 = E.dayStart(start), r = rng(11);
+  const base = { alarmStart: '09:00', alarmEnd: '24:00', graceMin: 30, meals: [], log: [] };
+  const kid = Object.assign({ id: 'kid', name: 'Minor', owner: 'kid', shareWith: ['p1', 'p2'], style: 'squirrel', textTo: ['p1', 'p2'], weekly: { on: true, to: ['p1', 'p2'], day: 0, time: '19:00' }, meds: [
+    { id: 'c', name: 'Med C', qty: 1, dose: 'capsule', color: '#d93a2b', shape: 'capsule', freq: { type: 'daily', count: 2, minGapH: 8 }, afterMealMin: 15, strict: true, canSkip: false, note: 'Full glass of water. Stay sitting up for 30 minutes.', onHand: 9, onHandAt: start, refillDays: 7 },
+    { id: 'd', name: 'Med D', qty: 1, dose: 'tablet', color: '#2f8a4f', shape: 'round', freq: { type: 'daily', count: 1 }, apart: { hours: 2, from: 'all' }, strict: true, canSkip: false, note: 'Not with milk.', onHand: 40, onHandAt: start, refillDays: 7 },
+    { id: 'e', name: 'Med E', qty: 2, dose: 'chewable', color: '#f2b441', shape: 'oval', freq: { type: 'daily', count: 1 }, strict: false, canSkip: true },
+    { id: 'f', name: 'Med F', qty: 1, dose: 'tablet', color: '#2f6fd6', shape: 'round', freq: { type: 'fixed', times: ['20:30'] }, strict: true, canSkip: false },
+    { id: 'g2', name: 'Med G', qty: 1, dose: 'gummy', color: '#e67aa8', shape: 'oval', freq: { type: 'daily', count: 1 }, strict: false, canSkip: true }],
+    groups: [{ id: 'night', name: 'Night time pills', members: ['f', 'g2'], freq: { type: 'fixed', times: ['20:30'] }, afterMealMin: 0 }] }, JSON.parse(JSON.stringify(base)));
+  E.simulate(kid, d0 - 6 * DAY + 7 * HR, d0 - MIN, r, { by: 'kid' });
+  const p1 = Object.assign({ id: 'p1prof', name: 'Parent 1', owner: 'p1', shareWith: [], style: 'ring', textTo: [], weekly: { on: false, to: ['p1'], day: 0, time: '19:00' }, meds: [
+    { id: 'a', name: 'Pain Med A', qty: 1, dose: 'tablet', color: '#f07c2a', shape: 'oval', freq: { type: 'every', hours: 6 }, maxPerDay: 4, strict: false, canSkip: true, until: E.dayKey(d0 + 4 * DAY + 12 * HR) },
+    { id: 'b', name: 'Pain Med B', qty: 2, dose: 'tablet', color: '#8a4fd6', shape: 'capsule', freq: { type: 'every', hours: 6 }, apart: { hours: 3, from: ['a'] }, maxPerDay: 4, strict: true, canSkip: true, until: E.dayKey(d0 + 4 * DAY + 12 * HR) }] }, JSON.parse(JSON.stringify(base)));
+  E.simulate(p1, d0 - 2 * DAY + 10 * HR, start, r, { by: 'p1' });
+  const p2 = Object.assign({ id: 'p2prof', name: 'Parent 2', owner: 'p2', shareWith: [], style: 'ring', textTo: [], weekly: { on: false, to: ['p2'], day: 0, time: '19:00' }, meds: [
+    { id: 'g', name: 'Med G', qty: 1, dose: 'tablet', color: '#6b7780', shape: 'round', freq: { type: 'fixed', times: ['21:00'] }, strict: true, canSkip: true },
+    { id: 'h', name: 'Med H', qty: 1, dose: 'tablet', color: '#2f6fd6', shape: 'oval', freq: { type: 'before', meals: ['12:00', '18:00'], min: 30 }, strict: true, canSkip: true },
+    { id: 'j', name: 'Med J', qty: 1, dose: 'chewable', color: '#e67aa8', shape: 'round', freq: { type: 'any', count: 1, minGapH: 0, beforeEating: true }, strict: false, canSkip: true },
+    { id: 'k', name: 'Med K', qty: 1, dose: 'tablet', color: '#f2c94c', shape: 'round', freq: { type: 'daily', count: 1, minGapH: 0 }, strict: false, canSkip: true },
+    { id: 'l', name: 'Med L', qty: 1, dose: 'capsule', color: '#2f8a4f', shape: 'capsule', freq: { type: 'daily', count: 1, minGapH: 0 }, strict: false, canSkip: true }],
+    groups: [{ id: 'morning', name: 'Morning pills', members: ['k', 'l'], freq: { type: 'daily', count: 1, minGapH: 0 }, afterMealMin: 15 }],
+    wakeMode: true, wakeBy: '11:00', wakes: [] }, JSON.parse(JSON.stringify(base)));
+  E.simulate(p2, d0 - 6 * DAY + 7 * HR, d0 - MIN, r, { by: 'p2' });
+  [kid, p1, p2].forEach(x => { x.closed = E.dayKey(d0 - 12 * HR); });
+  return { v: 4, simBase: start, realBase: Date.now(), viewer: 'kid', profileId: 'kid', tab: 'today', unlocked: false, profiles: [kid, p1, p2], people: JSON.parse(JSON.stringify(DEFAULT_PEOPLE)), family: { code: newCode(), changed: start }, pin: '1234', celebrated: '', startAt: startAt || '08:50', emails: { kid: '', p1: 'parent1@example.com', p2: 'parent2@example.com' } };
+}
+
+// ---------- pictures ----------
+function pill(m, cls) {
+  const c = esc(m.color || '#999'), k = cls || 'pill';
+  if (m.shape === 'capsule') return `<svg class="${k}" viewBox="0 0 44 44" aria-hidden="true"><g transform="rotate(-35 22 22)"><rect x="5" y="14" width="34" height="16" rx="8" fill="#fff" stroke="rgba(0,0,0,.18)"/><path d="M13 14h9v16h-9a8 8 0 0 1 0-16z" fill="${c}"/><rect x="9" y="17" width="9" height="3" rx="1.5" fill="#fff" opacity=".45"/></g></svg>`;
+  if (m.shape === 'oval') return `<svg class="${k}" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="18" ry="11" fill="${c}" stroke="rgba(0,0,0,.18)"/><ellipse cx="16" cy="18" rx="6" ry="2.5" fill="#fff" opacity=".4"/></svg>`;
+  return `<svg class="${k}" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="16" fill="${c}" stroke="rgba(0,0,0,.18)"/><path d="M10 22h24" stroke="rgba(0,0,0,.22)" stroke-width="2"/><circle cx="16" cy="15" r="3" fill="#fff" opacity=".4"/></svg>`;
+}
+// Pills per dose: the drawing shows one pill per pill in the dose (a group shows every pill of every member).
+const qtyOf = m => m.qty || parseInt(m.dose, 10) || 1;
+const baseDose = m => m.qty != null ? String(m.dose || '').trim() : String(m.dose || '').replace(/^\s*\d+\s*/, '').trim();
+function doseLabel(m) {
+  const q = qtyOf(m), b = baseDose(m);
+  if (!b) return q + (q > 1 ? ' pills' : ' pill');
+  if (/\d/.test(b)) return q > 1 ? `${q} × ${b}` : b;
+  let w = b; if (q > 1 && !/s$/i.test(w)) w += 's'; if (q === 1 && /[^s]s$/i.test(w)) w = w.slice(0, -1);
+  return `${q} ${w}`;
+}
+const pillCount = u => u.group ? u.memberMeds.reduce((n, m) => n + qtyOf(m), 0) : qtyOf(u);
+function icon(u, max) {
+  const list = u.group ? [].concat.apply([], u.memberMeds.map(m => Array(qtyOf(m)).fill(m))) : Array(qtyOf(u)).fill(u);
+  if (list.length === 1) return pill(list[0]);
+  const shown = list.slice(0, max || 6);
+  return `<span class="pc" aria-label="${list.length} pills">${shown.map(m => pill(m)).join('')}${list.length > shown.length ? `<span class="more">+${list.length - shown.length}</span>` : ''}</span>`;
+}
+const tookLabel = n => n === 1 ? 'I took it' : n === 2 ? 'I took both' : `I took all ${n}`;
+const SQ = `<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M30 50C10 52 3 33 9 20 13 10 27 7 31 17" fill="none" stroke="#8f3c14" stroke-width="15" stroke-linecap="round"/><path d="M27 47C14 47 9 33 13 23" fill="none" stroke="#e98a52" stroke-width="5" stroke-linecap="round"/><ellipse cx="45" cy="45" rx="14" ry="12" fill="#c75522"/><ellipse cx="51" cy="48" rx="7" ry="8" fill="#f7d2ad"/><circle cx="56" cy="29" r="11" fill="#c75522"/><path d="M50 21l2-10 7 8z" fill="#a9461a"/><ellipse cx="63" cy="33" rx="5" ry="4" fill="#f7d2ad"/><circle cx="59" cy="26" r="2.2" fill="#24150b"/><circle cx="59.8" cy="25.2" r=".8" fill="#fff"/><circle cx="67.5" cy="32" r="1.8" fill="#24150b"/><ellipse cx="59" cy="43" rx="3.5" ry="2.6" fill="#a9461a"/><ellipse cx="41" cy="57" rx="7" ry="3.2" fill="#a9461a"/></svg>`;
+const ACORN = `<svg class="acorn" viewBox="0 0 24 28" aria-hidden="true"><rect x="11" y="1" width="2.4" height="5" rx="1" fill="#5b3a1c"/><path d="M5 12c0 9 4 14 7 15 3-1 7-6 7-15z" fill="#e3a857"/><path d="M7 14c0 5 2 9 4 10" stroke="#fff" stroke-width="1.6" opacity=".45" fill="none" stroke-linecap="round"/><path d="M2.5 12.5C2.5 5 21.5 5 21.5 12.5z" fill="#7a4a22"/><path d="M6 9h12M5 11h14" stroke="#5b3a1c" stroke-width="1" opacity=".6"/></svg>`;
+const BELL = `<svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zm-2 15a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const MOON = `<svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const FLAME = `<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 2-2 1-6 1-9z" fill="#f08a24"/></svg>`;
+
+// ---------- data for a day ----------
+function dayInfo(p, t) {
+  const r = E.plan(p, t), key = E.dayKey(t);
+  const recs = E.dayRecords(p, key);
+  const pend = r.items.filter(i => E.dayKey(i.due) === key);
+  const eaten = recs.filter(x => x.result === 'ontime' || x.result === 'late').length;
+  const total = recs.length + pend.reduce((n, i) => n + pillsN(i.med), 0);
+  const okRec = recs.every(x => x.result === 'ontime' || x.result === 'late' || (x.result === 'skipped' && x.med.canSkip));
+  return { r, key, recs, pend, eaten, total, complete: total > 0 && !pend.length && okRec };
+}
+function streak(p) {
+  const t = now(); let n = 0;
+  for (let i = 1; i < 60; i++) {
+    const recs = E.dayRecords(p, E.dayKey(t - i * DAY));
+    if (!recs.length || !recs.every(x => x.result === 'ontime' || x.result === 'late' || (x.result === 'skipped' && x.med.canSkip))) break;
+    n++;
+  }
+  return n + (dayInfo(p, t).complete ? 1 : 0);
+}
+
+// ---------- render ----------
+const UNDO_MS = 10 * MIN; // real app: Undo stays for 10 minutes or until the next tap
+function render() {
+  if (PROD && !people().length) return renderWelcome();
+  closeAll();
+  if (PROD && S.undo) { if (!S.undo.ts) S.undo.ts = Date.now(); else if (Date.now() - S.undo.ts > UNDO_MS) S.undo = null; }
+  const p = prof();
+  renderBar(); renderBand(p);
+  const v = $('#view');
+  if (S.tab === 'week') v.innerHTML = weekView(p);
+  else if (S.tab === 'setup') v.innerHTML = setupView(p);
+  else v.innerHTML = todayView(p);
+  $('#tabs').innerHTML = ['today', 'week', 'setup'].map(t => `<button data-act="tab" data-tab="${t}" ${S.tab === t ? 'aria-current="page"' : ''}>${{ today: 'Today', week: 'Week', setup: 'Setup' }[t]}</button>`).join('');
+  tick();
+  schedule();
+}
+// Real app, first open: add it to the Home Screen first (iPhone keeps Home Screen app data apart from
+// Safari's), then say whose phone it is.
+function renderWelcome() {
+  renderBar();
+  $('#band').innerHTML = `<div class="top"><div class="toprow"><span class="chip" style="cursor:default">Pepper's Med Tracker</span></div></div><div class="trail"><div class="branch"></div><div class="sq" style="left:calc(50% - 40px)">${SQ}</div></div>`;
+  $('#tabs').innerHTML = '';
+  const v = $('#view');
+  if (!isStandalone() && !S.skipInstall) {
+    v.innerHTML = `<section class="welcome"><h2>Add Pepper's Med Tracker to your Home Screen first</h2>
+    <ol class="steps"><li>Tap the Share button in Safari (it may be under the ••• button).</li><li>Tap Add to Home Screen. Leave Open as Web App on.</li><li>Tap Add, then open Pepper's Med Tracker from your Home Screen and set it up there.</li></ol>
+    <p class="note">Why first: your iPhone keeps a Home Screen app's data apart from Safari's, so anything set up here in Safari would not carry over.</p>
+    <div class="btns"><button class="btn" data-act="install-skip">Just looking: continue in Safari</button></div></section>`;
+    return;
+  }
+  v.innerHTML = `<section class="welcome"><h2>Welcome to Pepper's Med Tracker</h2><p class="sub">Whose phone is this?</p>
+  <label class="f" for="wname">Your first name</label><input type="text" id="wname" autocomplete="given-name" maxlength="40" value="${esc(S.wname || '')}">
+  ${S.editErr ? `<p class="err">${esc(S.editErr)}</p>` : ''}
+  <button class="big" data-act="welcome-go">Start</button>
+  <p class="note">Everything stays on this phone. You can add family members, like a child whose meds you manage, in Setup.</p></section>`;
+}
+// Real app: one timer for the next thing that changes on screen, and only while the app is visible.
+// A seconds countdown on screen ticks once a second; "in 25 min" text updates once a minute.
+let wakeTimer = null;
+function nextChange(t) {
+  const c = [E.nextDay(t)];
+  const add = x => { if (x && x > t + 500) c.push(x); };
+  visible().forEach(x => {
+    const r = E.plan(x, t), g = E.graceOf(x);
+    r.items.forEach(i => { add(i.due); add(i.due + g + 1000); });
+    if (r.up && r.up.pending) add(r.up.start);
+    add(x.mutedUntil);
+    eatTimers(x, t).forEach(e => { add(e.eatAt); add(e.eatAt + 30 * MIN); });
+    [x.alarmStart, x.alarmEnd].forEach(h => { if (h) add(E.clock(E.dayStart(t), h)); });
+    if (r.items.some(i => i.status === 'late')) add(t - (t % MIN) + MIN + 50); // keeps "20 min late" current
+  });
+  if (S.undo && S.undo.ts) add(S.undo.ts + UNDO_MS + 50);
+  return Math.min.apply(null, c);
+}
+function schedule() {
+  if (!PROD) return;
+  clearTimeout(wakeTimer); wakeTimer = null;
+  if (document.hidden || !people().length) return;
+  const t = Date.now(), nx = nextChange(t);
+  let wait = nx - t;
+  if (document.querySelector('[data-cd][data-f="mmss"]')) wait = Math.min(wait, 1000 - (t % 1000) + 5);
+  else if (document.querySelector('[data-cd][data-f="in"]')) wait = Math.min(wait, MIN - (t % MIN) + 50);
+  wait = Math.max(250, Math.min(wait, 6 * HR));
+  wakeTimer = setTimeout(() => {
+    const ae = document.activeElement, typing = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && $('#view').contains(ae);
+    if (Date.now() >= nx - 50 && !typing) render(); else { tick(); schedule(); }
+  }, wait);
+}
+function renderBar() {
+  if (PROD) { const tb = $('#toastbox'); if (tb) tb.innerHTML = S.msg ? `<div class="toast" role="status" data-act="toast-close">${esc(S.msg.a)}${S.msg.b ? `<small>${esc(S.msg.b)}</small>` : ''}</div>` : ''; return; }
+  const t = now();
+  let row2;
+  if (S.resetAsk) row2 = `<div class="tbrow"><span class="tbask">Start over?</span><button class="go" data-act="reset-empty">Clean start</button><button data-act="reset-yes">Sample family</button><button data-act="reset-cancel">Cancel</button></div>`;
+  else if (S.clockAsk) row2 = `<div class="tbrow"><span class="tbask">Set clock to</span><input type="time" id="clockin" value="${new Date(t).toTimeString().slice(0, 5)}" aria-label="New test clock time"><button class="go" data-act="setclock-go">Set</button><button data-act="setclock-cancel">Cancel</button></div>`;
+  else row2 = `<div class="tbrow"><button data-act="clock" data-min="15" aria-label="Add 15 minutes">+15m</button><button data-act="clock" data-min="60" aria-label="Add 1 hour">+1h</button><button data-act="newday">New day</button><button data-act="reset">Reset</button><button data-act="phone" title="Switch to the next family phone">${esc(person(S.viewer).name)} ⇄</button></div>`;
+  $('#testbar').innerHTML = `${S.msg ? `<div class="tbmsg" role="status">${esc(S.msg.a)}${S.msg.b ? `<small>${esc(S.msg.b)}</small>` : ''}</div>` : ''}<div class="tbrow"><b>TEST <span class="ver">${VERSION}</span></b><button class="clkbtn" data-act="setclock-open" id="clk" title="Set the test clock to any time"></button><button class="go" data-act="next">Next ▸</button></div>${row2}`;
+  tick();
+}
+function renderBand(p) {
+  const d = dayInfo(p, now()), st = streak(p);
+  const sig = [p.id, p.style, d.total].join('|');
+  const slots = d.recs.map(x => x.result === 'skipped' ? 'skip' : x.result === 'missed' ? 'miss' : 'eaten').concat([].concat.apply([], d.pend.map(i => Array(pillsN(i.med)).fill(''))));
+  const tracked = visible().filter(x => x.meds.length);
+  const fam = !person(S.viewer).kid && tracked.length > 1 ? `<div class="fam" aria-label="Family today">${tracked.map(x => famCard(x, x.id === p.id)).join('')}</div>` : '';
+  const top = `<div class="top"><div class="toprow"><button class="chip" data-act="profiles" aria-label="Switch profile">${isPrivate(p) ? '<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2" fill="#fff"/><path d="M5 8V5a3 3 0 0 1 6 0v3" stroke="#fff" stroke-width="2" fill="none"/></svg>' : ''}${esc(p.name)} <span aria-hidden="true">▾</span></button><span class="streak">${FLAME}${st ? st + '-day streak' : 'Start a streak today'}</span></div></div>`;
+  const left = d.total - d.eaten - d.recs.filter(x => x.result !== 'ontime' && x.result !== 'late').length;
+  const cap = d.total ? (d.complete ? 'All done today!' : `${d.eaten} of ${d.total} done · ${left} to go`) : 'Nothing scheduled today';
+  const band = $('#band');
+  if (p.style === 'ring') {
+    const f = d.total ? d.eaten / d.total : 0, C = 2 * Math.PI * 40;
+    band.innerHTML = '<i class="trunk"></i>' + top + `<div class="famwrap">${fam}</div><div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="12"/>${f > 0 ? `<circle cx="48" cy="48" r="40" fill="none" style="stroke:var(--leafbox)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(f * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 48 48)"/>` : ''}</svg><div><strong>${d.eaten} of ${d.total}</strong><span class="cap">${d.complete ? 'All done today' : 'doses taken today'}</span></div></div>`;
+    lastBand = ''; return;
+  }
+  const n = Math.max(d.total, 1), pos = d.eaten;
+  const left2 = `calc((100% - 26px) * ${((pos + 0.5) / (n + 1)).toFixed(4)})`; // acorn row stops short of the trunk
+  if (lastBand !== sig || !$('#sq')) {
+    band.innerHTML = '<i class="trunk"></i>' + top + `<div class="trail"><div class="branch"></div><i class="lf" style="right:-14px;bottom:22px;transform:rotate(-35deg)"></i><i class="lf" style="right:-2px;bottom:1px;transform:rotate(30deg)"></i><div class="acorns" id="acorns" style="grid-template-columns:repeat(${n + 1},1fr)"></div><div class="sq" id="sq" data-pos="${pos}" style="left:${left2}">${SQ}</div></div><div class="cap" id="cap"></div><div class="famwrap" id="famwrap"></div>`;
+    lastBand = sig;
+  } else {
+    band.querySelector('.top').outerHTML = top;
+    const sq = $('#sq'); if (sq.dataset.pos !== String(pos)) { sq.dataset.pos = pos; sq.style.left = left2; sq.classList.remove('hop'); void sq.offsetWidth; sq.classList.add('hop'); }
+  }
+  $('#acorns').innerHTML = '<span></span>' + slots.map(c => ACORN.replace('class="acorn"', `class="acorn ${c}"`)).join('');
+  $('#cap').textContent = cap;
+  $('#famwrap').innerHTML = fam;
+}
+
+function famCard(x, cur) {
+  const d = dayInfo(x, now()), items = d.r.items;
+  const bad = items.find(i => i.alertFamily);
+  const nx = items.find(i => i.status !== 'meal' && i.status !== 'wait' && i.status !== 'late' && i.status !== 'any');
+  const now1 = items.find(i => i.status === 'due' || i.status === 'late');
+  const anyLeft = d.pend.some(i => i.status === 'any');
+  const up = d.r.up || {};
+  const line = up.wakeMode && up.pending && !bad ? 'Not up yet' : bad ? `${bad.med.name} is late` : now1 ? (now1.quiet ? 'Overnight dose waiting' : `${now1.med.name} due now`) : d.complete ? 'All done' : nx && E.dayKey(nx.due) === d.key ? `Next ${tf(nx.due)}` : anyLeft ? 'Any-time pill left' : nx ? `Next ${tf(nx.due)}` : items.length ? 'After next meal' : 'Nothing due';
+  return `<button class="fc${cur ? ' on' : ''}${bad ? ' bad' : ''}" data-act="pick-profile" data-id="${esc(x.id)}" aria-pressed="${cur}"><b>${esc(x.name)}${isPrivate(x) ? ' (private)' : ''}</b><span>${d.eaten} of ${d.total}</span><small>${esc(line)}</small></button>`;
+}
+function itemRow(it, p) {
+  const m = it.med, quiet = it.quiet;
+  let note = it.why ? it.why[0].toUpperCase() + it.why.slice(1) : '';
+  if (it.status === 'meal') note = `After the next meal (about ${tf(it.due)})`;
+  if (it.status === 'wake') note = `After you're up`;
+  if (it.status === 'timer') note = `Timer running after your meal`;
+  if (it.status === 'wait') note = `${note}. Its time is set once ${it.waitFor} is taken.`;
+  if (it.first) note = note || 'First dose: take it whenever you are ready';
+  if (it.beforeMin) note = note ? note + '. ' + beforeNote(it) : beforeNote(it)[0].toUpperCase() + beforeNote(it).slice(1);
+  const warn = it.pushedQuiet;
+  if (warn) note = 'Pushed into quiet hours by a late dose. No alarm will ring.';
+  const untimed = it.status === 'meal' || it.status === 'wait' || it.status === 'wake';
+  const mark = (quiet || it.muted) && !untimed ? MOON : (untimed || !LIVE.alarms ? '' : BELL);
+  const time = it.status === 'meal' ? 'Meal' : it.status === 'wait' ? 'Later' : it.status === 'wake' ? 'Wake' : tf(it.due);
+  const sub = untimed ? 'waiting' : it.muted ? 'paused' : quiet ? 'quiet' : (it.status === 'timer' ? `<span data-cd="${it.due}" data-f="mmss"></span>` : LIVE.alarms ? 'alarm' : '');
+  return `<button class="it" data-act="row" data-med="${esc(it.medId)}" data-due="${it.due}"><span class="tm">${time}<small>${sub}</small></span><span><span class="nm">${icon(m)}${esc(m.name)}</span>${m.group ? `<span class="why">${esc(memberNames(m))}</span>` : ''}${note ? `<span class="why${warn ? ' warn' : ''}">${esc(note)}</span>` : ''}</span>${mark}</button>`;
+}
+
+// After a before-meal dose: how long to wait before eating. Shown until 30 minutes after it is OK to eat.
+function eatTimers(p, t) {
+  const out = [];
+  E.buildUnits(p).filter(u => u.freq && u.freq.type === 'before').forEach(u => {
+    const last = (p.log || []).filter(e => e.kind === 'taken' && e.t <= t && (u.group ? e.gid === u.id.slice(2) : e.medId === u.id && !e.gid)).sort((a, b) => b.t - a.t)[0];
+    if (!last) return;
+    const eatAt = last.t + E.beforeOf(u.freq) * MIN;
+    if (t < eatAt + 30 * MIN) out.push({ u, eatAt, ready: t >= eatAt });
+  });
+  return out;
+}
+// The med's own instructions, shown wherever the dose is taken.
+const noteOf = u => { const n = u.group ? u.memberMeds.filter(m => m.note).map(m => m.name + ': ' + m.note).join(' ') : u.note; return n ? `<div class="ds note1">${esc(n)}</div>` : ''; };
+const beforeNote = i => i.beforeMin ? `${i.beforeMin} min before the ${tf(i.mealAt)} meal` : '';
+function anyCard(p, rows, t, descOf) {
+  if (!rows.length) return '';
+  const be = rows[0].beforeEating;
+  return `<section class="card"><h2>${be ? 'Before you eat' : 'Any time today'}</h2><p class="sub">${be ? 'Take it right before a meal. No alarm.' : 'No alarm. It stays here until it is checked off.'}</p>` + rows.map(i => {
+    const okNow = !i.waitFor && !i.noRoom && i.due <= t + MIN;
+    const st = okNow ? 'OK to take now' : i.waitFor ? `After ${i.waitFor} is taken: ${i.why}` : i.noRoom ? 'No clear time left today' : `OK from ${tf(i.due)}: ${i.why}`;
+    const btns = okNow ? `<div class="rowbtns"><button class="btn pri" data-act="take-item" data-med="${esc(i.medId)}" data-due="${i.due}">${esc(tookLabel(pillCount(i.med)))}</button><button class="btn" data-act="skip" data-med="${esc(i.medId)}" data-due="${i.due}">Skip</button></div>` : '';
+    return `<div class="med">${icon(i.med)}<div style="flex:1"><button class="nmbtn" data-act="row" data-med="${esc(i.medId)}" data-due="${i.due}"><span class="nm">${esc(i.med.name)}</span></button><div class="ds">${esc(descOf(i.med))}${i.left > 1 ? ` · ${i.left} left today` : ''}</div>${noteOf(i.med)}<div class="ds"${okNow ? '' : ' style="color:var(--warn,#9a5b00)"'}>${esc(st)}</div>${btns}</div></div>`;
+  }).join('') + `</section>`;
+}
+function todayView(p) {
+  const t = now(), d = dayInfo(p, t), items = d.r.items;
+  const act = items.filter(i => i.status === 'due' || i.status === 'late');
+  // Any-time pills get their own card; one row per med.
+  const anyRows = items.filter(i => i.status === 'any').filter((i, k, a) => a.findIndex(x => x.medId === i.medId) === k);
+  const rest = items.filter(i => act.indexOf(i) < 0 && i.status !== 'any');
+  let html = '', shown = [];
+  const u = S.undo;
+  if (u && u.pid === p.id && u.viewer === S.viewer && (u.kind === 'wake' ? (p.wakes || []).indexOf(u.at) >= 0 : p.log.length === u.from + u.n)) html += `<div class="undo" role="status"><span>${esc(u.label)}</span><button class="btn" data-act="undo">Undo</button></div>`;
+  if (p.mutedUntil && t < p.mutedUntil) html += `<div class="undo" role="status"><span>Alarms paused until ${E.dayKey(p.mutedUntil) === E.dayKey(t) ? tf(p.mutedUntil) : 'tomorrow ' + tf(p.mutedUntil)}. Doses still show here.</span><button class="btn" data-act="mute-off">Turn back on</button></div>`;
+  if (!LIVE.alarms && p.meds.length && !S.noAlarmSeen) html += `<div class="alert soft" role="status">No alarms yet in this version. Open the app to see what is due. Alarms come with the next update.<div class="btns"><button class="btn" data-act="noalarm-ok">Got it</button></div></div>`;
+  const up = d.r.up || {};
+  if (up.wakeMode && up.pending && t - E.dayStart(t) >= 4 * HR) {
+    const waiting = items.filter(i => i.status === 'wake' || (i.status === 'meal' && E.dayKey(i.due) === d.key));
+    html += `<section class="card" aria-live="polite"><h2>Good morning!</h2><p class="sub">Tap when you're up.${waiting.length ? ' ' + esc(waiting.map(i => i.med.name).filter((n, k, a) => a.indexOf(n) === k).join(' and ')) + ' start from then.' : ''}</p><button class="big" data-act="wake">I'm up</button><p class="note">No tap by ${tf(up.start)}? The day starts then anyway.</p></section>`;
+  }
+  html += eatTimers(p, t).map(x => x.ready ? `<section class="card"><h2>OK to eat now</h2><p class="sub">${esc(x.u.name)} has had its ${E.beforeOf(x.u.freq)} minutes.</p></section>`
+    : `<section class="card" aria-live="polite"><p class="sub" style="margin:0">After ${esc(x.u.name)}</p><h2>Eat at ${tf(x.eatAt)}</h2><p class="sub">Wait <span data-cd="${x.eatAt}" data-f="mmss"></span>, then eat.</p></section>`).join('');
+  const descOf = u => u.group ? u.memberMeds.map(m => `${m.name} (${doseLabel(m)})`).join(', ') : doseLabel(u);
+  if (act.length) {
+    const late = act.some(i => i.status === 'late'), g = E.graceOf(p);
+    const past = act.filter(i => !i.first && i.lateMin > 5);
+    const single = act.length === 1, u0 = act[0].med;
+    const subt = late ? 'A little late, that is OK.' : past.length ? `Still on time until ${tf(Math.min.apply(null, past.map(i => i.due)) + g)}.` : 'It is time.';
+    html += `<section class="card" aria-live="polite"><h2>${esc(single && u0.group ? u0.name : 'Take now')}</h2><p class="sub">${subt}${single ? '' : ' Tap each one as you take it.'}</p>` +
+      act.map(i => {
+        const extra = (i.first ? ' · first dose' : '') + (i.beforeMin ? ` · then wait ${i.beforeMin} min to eat` : '') + (i.quiet ? ' · quiet hours, no alarm' : '');
+        const name = single && i.med.group ? i.med.members.length + ' medicines together' : i.med.name;
+        // Each medicine is taken or skipped on its own; only a named group is one tap.
+        const btns = single ? '' : `<div class="rowbtns"><button class="btn pri" data-act="take-item" data-med="${esc(i.medId)}" data-due="${i.due}">${esc(tookLabel(i.med.group ? pillCount(i.med) : 1))}</button><button class="btn" data-act="skip" data-med="${esc(i.medId)}" data-due="${i.due}">Skip</button></div>`;
+        return `<div class="med">${icon(i.med)}<div style="flex:1"><button class="nmbtn" data-act="row" data-med="${esc(i.medId)}" data-due="${i.due}"><span class="nm">${esc(name)}</span></button><div class="ds">${esc(descOf(i.med))}${extra}</div>${noteOf(i.med)}${btns}</div>${i.status === 'late' ? `<span class="tag late">${dur(i.lateMin * MIN)} late</span>` : ''}</div>`;
+      }).join('') +
+      (single ? `<button class="big" data-act="take-all">${esc(tookLabel(pillCount(u0)))}</button>
+      <div class="row2"><button class="small" data-act="row" data-med="${esc(act[0].medId)}" data-due="${act[0].due}">Took it at another time</button><button class="small" data-act="skip" data-med="${esc(act[0].medId)}" data-due="${act[0].due}">Skip</button></div>` : '') + `</section>`;
+    if (act.some(i => i.status === 'late')) html += `<div class="row2 solo"><button class="small" data-act="catchup">Already taken but not logged? Catch up</button></div>`;
+    const alerts = act.filter(i => i.alertFamily);
+    if (alerts.length && !isPrivate(p)) html += `<div class="alert" role="status">${esc(alerts.map(i => i.med.name).join(' and '))} ${alerts.length > 1 ? 'are' : 'is'} late.${LIVE.sheet ? ' Family gets a heads-up now.' : ''}</div>`;
+  } else {
+    const timed = rest.filter(i => i.status !== 'meal' && i.status !== 'wait' && i.status !== 'wake');
+    const nx = timed[0];
+    // A meal-linked dose leads only when nothing with a set time comes within the next hour of it.
+    const mealNext = rest.find(i => i.status === 'meal' && E.dayKey(i.due) === d.key && (!nx || nx.due - i.due > HR));
+    if (mealNext) {
+      const after = rest.filter(i => i.status === 'wait' && i.waitFor === mealNext.med.name);
+      const soon = mealNext.due - t <= 30 * MIN, from = mealNext.due - E.MEAL_WINDOW - mealNext.med.afterMealMin * MIN;
+      html += `<section class="card"><p class="sub" style="margin:0">Next up</p><h2>${soon ? 'After you eat' : 'About ' + tf(mealNext.due)}</h2><p class="sub">${soon ? 'Tap I just ate when you finish.' : `After a meal. Any meal after ${tf(from)} counts, then tap I just ate.`}</p>` + `<div class="med">${icon(mealNext.med)}<div><div class="nm">${esc(mealNext.med.name)}</div><div class="ds">${esc(descOf(mealNext.med))} · ${mealNext.med.afterMealMin} min after eating</div></div></div>${after.map(i => `<div class="med">${icon(i.med)}<div><div class="nm">${esc(i.med.name)}</div><div class="ds">later, ${esc(i.why || '')}</div></div></div>`).join('')}<div class="row2 solo"><button class="small" data-act="catchup">Already ate and took it? Catch up</button></div></section>`;
+      shown = [mealNext].concat(after);
+    } else if (nx) {
+      const grp = timed.filter(i => i.eff - nx.eff <= 10 * MIN);
+      shown = grp;
+      html += `<section class="card"><p class="sub" style="margin:0">Next up</p><h2>${tf(nx.due)}</h2><p class="sub">${(l => l ? l + ' · ' : '')(nx.status === 'timer' ? 'after your meal' : nx.muted ? 'alarms paused' : nx.quiet ? 'overnight, no alarm' : LIVE.alarms ? 'alarm set' : '')}<span data-cd="${nx.due}" data-f="in"></span></p>` +
+        grp.map(i => `<div class="med">${icon(i.med)}<div><div class="nm">${esc(i.med.name)}</div><div class="ds">${esc(descOf(i.med))}${i.beforeMin ? ' · ' + esc(beforeNote(i)) : ''}</div></div></div>`).join('') +
+        `<div class="row2 solo"><button class="small" data-act="takenow" data-med="${esc(nx.medId)}" data-due="${nx.due}">Taking ${grp.length > 1 ? esc(nx.med.name) : 'it'} now</button></div></section>`;
+    } else if (!p.meds.length) html += `<section class="card"><h2>No medications yet</h2><p class="sub">A grown-up adds them in Setup.</p><button class="btn pri" data-act="tab" data-tab="setup">Go to Setup</button></section>`;
+    else if (anyRows.length) { /* only any-time pills left: their card below says what to do */ }
+    else if (d.complete) html += `<section class="card"><h2>All done today</h2><p class="sub">Nice work. Pepper is full.${PROD ? '' : ' Tap New day in the test bar to test tomorrow.'}</p><button class="btn" data-act="dance">Do the happy dance again</button></section>`;
+    else html += `<section class="card"><h2>Nothing due</h2><p class="sub">Eat something, then tap I just ate.</p></section>`;
+  }
+  html += anyCard(p, anyRows.filter(i => i.beforeEating), t, descOf) + anyCard(p, anyRows.filter(i => !i.beforeEating), t, descOf);
+  // Refill warnings: grown-ups only, so the child is not worried by them.
+  if (!isKid()) {
+    const low = p.meds.filter(m => !finished(m) && supplyOf(p, m) && supplyOf(p, m).low);
+    if (low.length) html += `<div class="alert soft" role="status">Refill soon: ${esc(low.map(m => { const s = supplyOf(p, m); return `${m.name}, ${s.left ? `about ${s.days} day${s.days === 1 ? '' : 's'} left (${s.left} pills)` : 'none left'}`; }).join('; '))}.</div>`;
+  }
+  if (LIVE.alarms && p.meds.length && !(p.mutedUntil && t < p.mutedUntil) && items.some(i => i.alarm)) html += `<div class="row2 solo"><button class="small" data-act="mute-open">Pause alarms (movie, meeting)</button></div>`;
+  const mealMeds = E.buildUnits(p).filter(m => m.afterMealMin > 0);
+  const waiting = items.filter(i => i.status === 'meal' || i.status === 'timer');
+  if (mealMeds.length && (waiting.length || d.pend.some(i => i.med.afterMealMin > 0))) {
+    html += `<button class="meal" data-act="ate"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M6 2v9a3 3 0 0 0 3 3v10M6 2v6M9 2v6M12 2v9a3 3 0 0 1-3 3M19 24V2c-3 2-4 6-4 10h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>I just ate</button>`;
+    const timers = items.filter(i => i.status === 'timer');
+    if (timers.length) html += `<div class="timers">${timers.map(i => `<span class="timer">${esc(i.med.name)} in <span data-cd="${i.due}" data-f="mmss"></span></span>`).join('')}</div>`;
+  }
+  // Everything else stays folded away until someone opens it.
+  const dayList = rest.filter(i => !i.quiet || E.dayKey(i.due) === d.key && new Date(i.due).getHours() >= 12);
+  const night = rest.filter(i => dayList.indexOf(i) < 0);
+  const alarms = dayList.filter(i => i.alarm && i.status !== 'meal');
+  const todayRest = dayList.filter(i => shown.indexOf(i) < 0);
+  const fold = (key, title, count, right, body) => `<details class="fold" data-fold="${key}" ${S.fold && S.fold[key] ? 'open' : ''}><summary><span><span class="ar">▸</span><b>${title}</b> (${count})</span><span>${right}</span></summary>${body}</details>`;
+  if (p.meds.length) html += fold('coming', 'Coming up', todayRest.length + night.length, LIVE.alarms ? `${alarms.length} alarm${alarms.length === 1 ? '' : 's'} set` : '',
+    `<div class="list">${todayRest.length ? todayRest.map(i => itemRow(i, p)).join('') : '<div class="empty">Nothing else today.</div>'}</div>` +
+    (night.length ? `<h3 class="sec"><span>Overnight · no alarms</span></h3><div class="list">${night.map(i => itemRow(i, p)).join('')}</div><p class="note">Overnight doses stay on screen only. Take one in the morning and the day resets from then, or skip it.</p>` : '') +
+    `<div class="btns"><button class="btn" data-act="copy-today">Copy today's list to share</button></div>`);
+  if (!isKid()) html += `<div class="btns"><button class="btn" data-act="sched-open">Email the schedule</button></div>`;
+  if (d.recs.length) html += fold('taken', 'Taken today', d.recs.filter(x => x.result === 'ontime' || x.result === 'late').length, '', `<div class="list">${d.recs.slice().reverse().map(x => {
+    const e = x.entry, lab = { ontime: '<span class="tag ok">on time</span>', late: '<span class="tag">late</span>', skipped: '<span class="tag">skipped</span>', missed: '<span class="tag late">missed</span>' }[x.result];
+    const inner = `<span class="tm">${tf(e.t)}</span><span><span class="nm">${icon(x.med)}${esc(x.med.name)}</span><span class="why">${esc(doseLabel(x.med))}${byName(e.by) ? ' · by ' + esc(byName(e.by)) : ''} · due ${tf(e.due)}${e.over ? ' · logged ahead of the plan' : ''}</span></span>${lab}`;
+    return isKid() ? `<div class="it">${inner}</div>` : `<button class="it" data-act="fix" data-i="${p.log.indexOf(e)}">${inner}</button>`;
+  }).join('')}</div>${isKid() ? '' : '<p class="note">Tap an entry to fix its time or change it.</p>'}`);
+  return html;
+}
+
+function weekView(p) {
+  const t = now(), d0 = E.dayStart(t);
+  let tot = { ontime: 0, late: 0, skipped: 0, missed: 0 }, per = {}, rows = '';
+  for (let i = 6; i >= 0; i--) {
+    const day = d0 - i * DAY + 12 * HR, key = E.dayKey(day), recs = E.dayRecords(p, key);
+    const pend = i === 0 ? dayInfo(p, t).pend.reduce((n, x) => n + pillsN(x.med), 0) : 0;
+    recs.forEach(x => { tot[x.result]++; per[x.medId] = per[x.medId] || { ontime: 0, late: 0, skipped: 0, missed: 0 }; per[x.medId][x.result]++; });
+    const ok = recs.filter(x => x.result === 'ontime' || x.result === 'late').length;
+    const wk = `<b>${i === 0 ? 'Today' : new Date(day).toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + new Date(day).getDate()}</b><span class="dots">${recs.map(x => `<span class="dot ${x.result === 'ontime' ? '' : x.result}" title="${esc(x.med.name)} ${x.result}"></span>`).join('')}${'<span class="dot pend"></span>'.repeat(pend)}</span><span class="n">${ok}/${recs.length + pend}</span>`;
+    rows += isKid() || !recs.length ? `<div class="wk">${wk}</div>` : `<button class="wk" data-act="day" data-key="${key}" aria-label="Show ${esc(key)}">${wk}</button>`;
+  }
+  const all = tot.ontime + tot.late + tot.skipped + tot.missed;
+  const pct = all ? Math.round(tot.ontime / all * 100) : 0;
+  return `<div class="stat"><div><strong>${streak(p)}</strong><span>day streak</span></div><div><strong>${pct}%</strong><span>on time</span></div><div><strong>${tot.missed}</strong><span>missed</span></div></div>
+  <h3 class="sec"><span>Last 7 days</span></h3>${rows}
+  <div class="legend"><span><i class="dot"></i>on time</span><span><i class="dot late"></i>late (30+ min)</span><span><i class="dot skipped"></i>skipped</span><span><i class="dot missed"></i>missed</span><span><i class="dot pend"></i>still to come</span></div>
+  <h3 class="sec"><span>By medication</span></h3><table><thead><tr><th>Med</th><th>On time</th><th>Late</th><th>Skipped</th><th>Missed</th></tr></thead><tbody>${p.meds.map(m => { const x = per[m.id] || { ontime: 0, late: 0, skipped: 0, missed: 0 }; return `<tr><td>${esc(m.name)}</td><td>${x.ontime}</td><td>${x.late}</td><td>${x.skipped}</td><td>${x.missed}</td></tr>`; }).join('')}</tbody></table>
+  <div class="btns"><button class="btn" data-act="copy-week">Copy week summary</button><button class="btn" data-act="wk-preview">Preview weekly email</button>${isKid() ? '' : '<button class="btn" data-act="sched-open" data-range="week">Email the schedule ahead</button>'}</div><p class="note">${isKid() ? '' : 'Tap a day to see or fix its entries. '}Doses nobody logged count as missed once their day ends.${PROD ? '' : ' History before today is made-up test data.'}</p>`;
+}
+
+function timingText(x) {
+  const f = x.freq || {}; let s;
+  if (f.type === 'every') s = `Every ${f.hours} h${f.start ? `, first dose ${hm12(f.start)}` : ''}`;
+  else if (f.type === 'fixed') s = `At ${(f.times || []).map(hm12).join(', ')}`;
+  else if (f.type === 'before') s = `${E.beforeOf(f)} min before meals at ${(f.meals || []).map(hm12).join(', ')}`;
+  else if (f.type === 'any') s = `Any time, ${f.count || 1}× a day${f.minGapH ? `, ${f.minGapH} h apart` : ''}, no alarm`;
+  else s = `${f.count}× a day${f.minGapH ? `, ${f.minGapH} h apart` : ''}`;
+  if (x.afterMealMin) s += ` · ${x.afterMealMin} min after a meal`;
+  return s;
+}
+const DSHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const keyDate = k => new Date(E.keyStart(k)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+function ruleText(m, p) {
+  const gs = m.group ? [] : groupsOf(p).filter(g => (g.members || []).indexOf(m.id) >= 0);
+  let s = gs.length ? 'Taken with ' + gs.map(g => g.name).join(' and ') : timingText(m);
+  if (!m.group && !gs.length && m.days && m.days.length && (m.freq || {}).type !== 'every') s += ' · ' + m.days.map(d => DSHORT[d]).join(', ');
+  if (!m.group) {
+    if (finished(m)) s = `Finished ${keyDate(m.until)} · ` + s;
+    else if (notYet(m)) s = `Starts ${keyDate(m.from)} · ` + s;
+    else if (m.until) s += ` · last day ${keyDate(m.until)}`;
+    const sp = supplyOf(p, m); if (sp) s += ` · ${sp.left} left${sp.days != null ? `, about ${sp.days} days` : ''}`;
+  }
+  const nm = id => (unitOf(p, id) || medOf(p, id) || { name: '?' }).name;
+  if (m.apart && m.apart.hours) s += ` · keep ${m.apart.hours} h from ${m.apart.from === 'all' ? 'all other meds' : m.apart.from.map(nm).join(', ')}`;
+  if (!(m.freq && m.freq.type === 'any') || gs.length) s += m.strict ? ' · Strict' : ' · Flexible';
+  if (m.maxPerDay) s += ` · max ${m.maxPerDay} a day`;
+  if (!m.canSkip) s += ' · must take';
+  return s;
+}
+function needsPin(p) { return person(S.viewer).kid && !S.unlocked; }
+function setupView(p) {
+  if (!canEdit(p)) {
+    return `<h3 class="sec" style="margin-top:20px"><span>${esc(p.name)}'s medications</span></h3>${groupList(p, false)}${p.meds.map(m => `<div class="setrow"><div class="medrow" style="grid-template-columns:34px minmax(0,1fr)">${pill(m)}<div><div style="font-weight:800">${esc(m.name)} <span class="rule">${esc(doseLabel(m))}</span></div><div class="rule">${esc(ruleText(m, p))}</div></div></div></div>`).join('')}<p class="note">${esc(person(p.owner).name)} shared this profile with you, so you can see it and mark doses. Only ${esc(person(p.owner).name)} can change it or stop sharing it.</p>`;
+  }
+  if (needsPin(p)) {
+    const n = (S.pinEntry || '').length;
+    return `<div class="pin"><h2 style="margin:20px 0 0;font-size:26px">Grown-up setup</h2><p class="sub">Enter the PIN.${PROD ? '' : ` Test PIN: ${esc(S.pin)}`}</p><div class="dotsrow">${[0, 1, 2, 3].map(i => `<span class="pd ${i < n ? 'on' : ''}"></span>`).join('')}</div>${S.pinErr ? '<p class="err">That PIN did not match.</p>' : ''}<div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-act="pin" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('')}</div></div>`;
+  }
+  const others = people().filter(x => x.id !== p.owner);
+  const grownups = people().filter(x => !x.kid);
+  const shareBlock = isKidProfile(p)
+    ? `<label class="f">Grown-ups who help manage ${esc(p.name)}<small>They see the schedule, mark doses, change meds and get the texts. Keep at least one.</small></label>${grownups.map(o => `<label class="tog"><input type="checkbox" data-manage="${o.id}" ${shareOf(p).indexOf(o.id) >= 0 ? 'checked' : ''}><span><b>${esc(o.name)}</b></span></label>`).join('')}`
+    : `<label class="f">Who can see this profile<small>Everyone off keeps it private to your phone. Anyone you turn on sees your schedule and check-offs and can mark a dose taken. Only you can change it.</small></label>${others.map(o => `<label class="tog"><input type="checkbox" data-share="${o.id}" ${shareOf(p).indexOf(o.id) >= 0 ? 'checked' : ''}><span><b>${esc(o.name)}</b></span></label>`).join('')}`;
+  return `<h3 class="sec" style="margin-top:20px"><span>Medications for ${esc(p.name)}</span></h3>
+  ${p.meds.map(m => `<div class="setrow${finished(m) ? ' done' : ''}"><div class="medrow">${icon(m, 3)}<div><div style="font-weight:800">${esc(m.name)} <span class="rule">${esc(doseLabel(m))}</span></div><div class="rule">${esc(ruleText(m, p))}</div>${m.note ? `<div class="rule">${esc(m.note)}</div>` : ''}</div><button class="btn" data-act="edit-med" data-id="${esc(m.id)}">Edit</button></div></div>`).join('')}
+  <div class="btns"><button class="btn pri" data-act="add-med">Add a medication</button>${p.meds.length ? '<button class="btn" data-act="copy-meds">Copy med list for a doctor visit</button>' : ''}${isKid() ? '' : '<button class="btn" data-act="import-open">Import meds from a sheet</button>'}</div>
+  <h3 class="sec"><span>Pills taken together</span></h3>${groupList(p, true)}
+  <div class="btns"><button class="btn pri" data-act="add-group" ${p.meds.length ? '' : 'disabled'}>Add a group</button></div>
+  <p class="note">Name a group the way your family says it, like Morning pills or Night time pills. The pills in it share one time, one alarm and one I took it tap.</p>
+  <h3 class="sec"><span>Profile</span></h3><div class="setrow">
+  <label class="f" for="pname">Name</label><input type="text" id="pname" data-pf="name" value="${esc(p.name)}">
+  <label class="f">Daily picture<small>Adults may prefer the ring.</small></label><div class="seg">${[['squirrel', 'Pepper the squirrel'], ['ring', 'Progress ring']].map(([v, l]) => `<button data-act="style" data-v="${v}" aria-pressed="${p.style === v}">${l}</button>`).join('')}</div>
+  <label class="f">On-time window<small>A dose taken within this window still counts as on time and nothing is flagged. After it, the dose shows late${LIVE.sheet ? ' and the family gets a heads-up' : ''}.</small></label><div class="seg">${[15, 30, 45, 60].map(v => `<button data-act="grace" data-v="${v}" aria-pressed="${(p.graceMin == null ? 30 : p.graceMin) === v}">${v} min</button>`).join('')}</div>
+  <label class="f">Start of the day<small>When daily meds can begin. Set times and every-few-hours meds keep their own times.</small></label><div class="seg"><button data-act="daymode" data-v="fixed" aria-pressed="${!p.wakeMode}">At a set time</button><button data-act="daymode" data-v="wake" aria-pressed="${!!p.wakeMode}">When they're up</button></div>
+  ${p.wakeMode ? `<div class="inline" style="margin-top:8px"><span>Start anyway by</span><select class="in" data-pf="wakeBy" style="max-width:140px" aria-label="Start the day anyway by">${hourOpts(p.wakeBy || '11:00', false)}</select></div><p class="note">Tap I'm up in the morning; I just ate counts too. Morning meds start from then, and alarms can ring from then even before the alarm hours below. With no tap, the day starts at this time.</p>`
+    : `<div class="inline" style="margin-top:8px"><span>Daily meds start at</span><select class="in" data-pf="dayStart" style="max-width:140px" aria-label="Daily meds start at">${hourOpts(p.dayStart || p.alarmStart || '09:00', false)}</select></div>`}
+  <label class="f">Alarm hours<small>Outside these hours doses show on screen with no sound.</small></label><div class="inline"><select class="in" data-pf="alarmStart" style="max-width:140px">${hourOpts(p.alarmStart, false)}</select><span>to</span><select class="in" data-pf="alarmEnd" style="max-width:140px">${hourOpts(p.alarmEnd, true)}</select></div>
+  ${shareBlock}
+  ${!LIVE.sheet ? '<p class="note">For now everything stays on this phone. Sharing with other phones, texts and emails come in later updates.</p>' : isPrivate(p) ? '<p class="note">Private: nobody else sees it and no texts go out.</p>' : `<label class="f">Text these people when a dose is taken</label>${shareOf(p).map(id => person(id)).map(o => `<label class="tog"><input type="checkbox" data-textto="${o.id}" ${p.textTo.indexOf(o.id) >= 0 ? 'checked' : ''}><span><b>${esc(o.name)}</b></span></label>`).join('')}`}
+  </div>
+  ${weeklySetup(p)}
+  <div class="btns">${person(S.viewer).kid ? '<button class="btn" data-act="lock">Lock setup</button>' : ''}</div>
+  ${familySetup()}
+  ${phoneSetup()}
+  <p class="note">On a grown-up's phone setup is open. On a child's phone it sits behind the PIN.</p>`;
+}
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const weeklyOf = p => p.weekly || (p.weekly = { on: false, to: [p.owner], day: 0, time: '19:00' });
+const emailsOf = () => S.emails || (S.emails = { kid: '', p1: '', p2: '' });
+function weeklySetup(p) {
+  const w = weeklyOf(p), em = emailsOf();
+  const who = [p.owner].concat(shareOf(p)).filter((x, i, a) => a.indexOf(x) === i);
+  if (!LIVE.sheet) return `<h3 class="sec"><span>Weekly summary email</span></h3><div class="setrow"><p style="margin-top:0">Weekly summary emails start once the family Google Sheet is connected. You can preview and copy this week's summary now.</p>
+  <div class="btns"><button class="btn" data-act="wk-preview">Preview this week's email</button></div></div>
+  <h3 class="sec"><span>Family email addresses</span></h3><div class="setrow">${people().map(x => `<label class="f" for="em-${x.id}">${esc(x.name)}</label><input type="email" id="em-${x.id}" data-email="${x.id}" value="${esc(em[x.id] || '')}" placeholder="name@example.com" autocomplete="off">`).join('')}
+  <p class="note">Used when you email the schedule.</p></div>`;
+  return `<h3 class="sec"><span>Weekly summary email</span></h3><div class="setrow">
+  <label class="tog"><input type="checkbox" data-wk="on" ${w.on ? 'checked' : ''}><span><b>Send a weekly summary</b><small>Every ${DAYS[w.day]} at ${hm12(w.time)}: doses taken on time, late, skipped and missed, the streak, and anything worth a look.</small></span></label>
+  ${w.on ? `<label class="f">Send to</label>${who.map(id => `<label class="tog"><input type="checkbox" data-wkto="${id}" ${w.to.indexOf(id) >= 0 ? 'checked' : ''}><span><b>${esc(person(id).name)}</b><small>${esc(em[id] || 'No email yet. Add it below.')}</small></span></label>`).join('')}
+  <label class="f">When</label><div class="inline"><select class="in" data-wk="day" style="max-width:160px">${DAYS.map((d, i) => `<option value="${i}" ${+w.day === i ? 'selected' : ''}>${d}</option>`).join('')}</select><select class="in" data-wk="time" style="max-width:140px">${hourOpts(w.time, false)}</select></div>` : ''}
+  <div class="btns"><button class="btn" data-act="wk-preview">Preview this week's email</button></div></div>
+  <h3 class="sec"><span>Family email addresses</span></h3><div class="setrow">${people().map(x => `<label class="f" for="em-${x.id}">${esc(x.name)}</label><input type="email" id="em-${x.id}" data-email="${x.id}" value="${esc(em[x.id] || '')}" placeholder="name@example.com" autocomplete="off">`).join('')}
+  <p class="note">${LIVE.sheet ? 'Used for the weekly summary and missed-dose emails.' : 'Used when you email the schedule.'}${PROD ? '' : ' The test data uses example.com addresses.'}</p></div>`;
+}
+// The weekly summary as it would be emailed.
+function weekEmail(p, endT) {
+  const d0 = E.dayStart(endT), tot = { ontime: 0, late: 0, skipped: 0, missed: 0 }, per = {}, lines = [], notes = [];
+  const dl = t => new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  for (let i = 6; i >= 0; i--) {
+    const day = d0 - i * DAY + 12 * HR, recs = E.dayRecords(p, E.dayKey(day));
+    const c = k => recs.filter(x => x.result === k).length;
+    recs.forEach(x => {
+      tot[x.result]++; const k = x.med.name; per[k] = per[k] || { ontime: 0, late: 0, skipped: 0, missed: 0 }; per[k][x.result]++;
+      if (x.result === 'missed') notes.push(`${dl(x.entry.due)}, ${tf(x.entry.due)}: ${x.med.name} was missed`);
+      if (x.result === 'late') notes.push(`${dl(x.entry.due)}, ${tf(x.entry.due)}: ${x.med.name} taken ${dur(x.entry.t - x.entry.due)} late`);
+    });
+    lines.push(`${dl(day)}: ${c('ontime') + c('late')} of ${recs.length} taken${c('late') ? ` (${c('late')} late)` : ''}${c('missed') ? `, ${c('missed')} missed` : ''}${c('skipped') ? `, ${c('skipped')} skipped` : ''}`);
+  }
+  const all = tot.ontime + tot.late + tot.skipped + tot.missed, pct = all ? Math.round(tot.ontime / all * 100) : 0, w = weeklyOf(p), em = emailsOf();
+  return {
+    to: w.to.map(id => `${person(id).name} <${em[id] || 'no email yet'}>`).join(', '),
+    subject: `${p.name}'s medicine week: ${pct}% on time, ${streak(p)}-day streak`,
+    body: `Hi,\n\nHere is ${p.name}'s week, ${dl(d0 - 6 * DAY)} to ${dl(d0)}.\n\nOn time: ${pct}%\nTaken: ${tot.ontime + tot.late} of ${all} doses (${tot.late} late)\nMissed: ${tot.missed}   Skipped: ${tot.skipped}\nStreak: ${streak(p)} day${streak(p) === 1 ? '' : 's'}\n\nDay by day\n${lines.join('\n')}\n\nBy medicine\n${Object.keys(per).map(k => `${k}: ${per[k].ontime} on time, ${per[k].late} late, ${per[k].skipped} skipped, ${per[k].missed} missed`).join('\n')}\n\n${notes.length ? 'Worth a look\n' + notes.join('\n') : 'No late or missed doses this week.'}${p.meds.some(m => !finished(m) && supplyOf(p, m) && supplyOf(p, m).low) ? '\n\nRunning low\n' + p.meds.filter(m => !finished(m) && supplyOf(p, m) && supplyOf(p, m).low).map(m => `${m.name}: about ${supplyOf(p, m).days} days left (${supplyOf(p, m).left} pills)`).join('\n') : ''}\n\nSent automatically every ${DAYS[w.day]} at ${hm12(w.time)}. Change who gets this in Setup.`
+  };
+}
+// Moving the test clock past a weekly send time "sends" that week's summary (nothing is really emailed here).
+function moveClock(nt) {
+  const ot = now(); S.simBase = nt; S.undo = null;
+  if (nt <= ot) return;
+  S.profiles.forEach(x => {
+    const w = x.weekly; if (!w || !w.on || !w.to.length) return;
+    for (let d = E.dayStart(ot); d <= nt; d = E.dayStart(d + DAY + 2 * HR)) {
+      if (new Date(d).getDay() !== +w.day) continue;
+      const st = E.clock(d, w.time);
+      if (st > ot && st <= nt) (S.weeklyNote = S.weeklyNote || []).push({ name: x.name, to: w.to.map(id => person(id).name), at: st });
+    }
+  });
+}
+// Family code: a long random code that every request to the family's Google Sheet script must carry.
+// It travels inside each phone's setup link, so nobody types it. Making a new code cuts off every old link.
+function newCode() {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a = new Uint8Array(20);
+  try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 20; i++) a[i] = Math.floor(Math.random() * 256); }
+  return Array.from(a, x => abc[x % abc.length]).join('').replace(/(.{4})(?!$)/g, '$1-');
+}
+const familyOf = () => S.family || (S.family = { code: newCode(), changed: now() });
+// The app's own address (GitHub Pages). The family code rides after the #, which never leaves the phone.
+const APP_URL = 'https://pepperscot-hub.github.io/Med_Tracker/';
+const joinLink = id => `${APP_URL}#c=${familyOf().code.replace(/-/g, '')}&p=${id}&s=YOUR-SCRIPT-ID`;
+function familySetup() {
+  if (person(S.viewer).kid) return '';
+  const f = familyOf();
+  const canDrop = x => x.id !== S.viewer && (x.kid || people().filter(y => !y.kid).length > 1);
+  return `<h3 class="sec"><span>Family members</span></h3><div class="setrow">${people().map(x => `<label class="f" for="pn-${x.id}">${x.kid ? 'Child' : 'Grown-up'}</label><div class="inline"><input type="text" class="grow" id="pn-${x.id}" data-pname="${x.id}" value="${esc(x.name)}">${canDrop(x) ? `<button class="btn" data-act="person-del" data-id="${x.id}" aria-label="Remove ${esc(x.name)}">Remove</button>` : ''}</div>`).join('')}
+  <div class="btns"><button class="btn pri" data-act="person-add">Add a person</button></div>
+  <p class="note">Change any name here.${PROD ? '' : ' The test names are made up.'}</p>
+  <label class="f" for="pinin">Setup PIN on a child's phone<small>4 digits. Grown-ups' phones never ask for it.</small></label><input type="text" id="pinin" inputmode="numeric" maxlength="4" autocomplete="off" data-pin="1" value="${esc(S.pin)}" style="max-width:140px"></div>
+  ${LIVE.sheet ? `<h3 class="sec"><span>Family code and setup links</span></h3><div class="setrow">
+  <p style="margin-top:0">Each phone joins the family by opening its own setup link once. The link carries the family code, so nobody types it.</p>
+  <label class="f">Family code<small>Changed ${esc(df(f.changed))}</small></label><div style="font:700 17px/1.4 ui-monospace,monospace;letter-spacing:.04em;word-break:break-all">${esc(f.code)}</div>
+  <label class="f">Make a setup link for</label><div class="seg">${people().map(x => `<button data-act="join-link" data-id="${x.id}">${esc(x.name)}'s phone</button>`).join('')}</div>
+  <div class="btns"><button class="btn danger" data-act="code-new">Make a new code</button></div>
+  <p class="note">Use a new code if a link ever gets passed outside the family. Every old link and every phone that joined with it stops syncing until it opens a new link.</p></div>` : ''}`;
+}
+// Real app: backups, updates and erase. Everything lives on this phone until the family Sheet is connected.
+function phoneSetup() {
+  if (!PROD || person(S.viewer).kid) return '';
+  return `<h3 class="sec"><span>Backup</span></h3><div class="setrow">
+  <p style="margin-top:0">Everything is saved on this phone only. Save a backup now and then, and before you change phones.</p>
+  <div class="btns"><button class="btn pri" data-act="backup-save">Save a backup</button><button class="btn" data-act="backup-open">Restore a backup</button></div>
+  <p class="note">Last backup: ${S.lastBackup ? esc(df(S.lastBackup) + ' at ' + tf(S.lastBackup)) : 'none yet'}.</p></div>
+  <h3 class="sec"><span>About this app</span></h3><div class="setrow">
+  <p style="margin-top:0">Pepper's Med Tracker ${esc(VERSION)}. Updates arrive on their own when you open the app, and your data stays.</p>
+  <div class="btns"><button class="btn" data-act="update-check">Check for an update</button><button class="btn danger" data-act="erase">Erase everything on this phone</button></div></div>`;
+}
+function groupList(p, edit) {
+  const units = E.buildUnits(p);
+  return groupsOf(p).map(g => {
+    const u = units.find(x => x.id === 'g:' + g.id);
+    return `<div class="setrow"><div class="medrow">${u ? icon(u) : ''}<div><div style="font-weight:800">${esc(g.name)}</div><div class="rule">${esc(u ? memberNames(u) : 'No pills yet')} · ${esc(timingText(g))}</div></div>${edit ? `<button class="btn" data-act="edit-group" data-id="${esc(g.id)}">Edit</button>` : ''}</div></div>`;
+  }).join('');
+}
+function hourOpts(sel, end) {
+  let o = '';
+  for (let h = end ? 1 : 0; h <= (end ? 24 : 23); h++) { const v = String(h).padStart(2, '0') + ':00'; o += `<option value="${v}" ${v === sel ? 'selected' : ''}>${h === 24 ? 'Midnight' : hm12(v)}</option>`; }
+  return o;
+}
+
+// ---------- sheets ----------
+function openSheet(s) { S.sheet = s; renderSheet(); }
+function closeSheet() { S.sheet = null; S.draft = null; S.gdraft = null; $('#layer').innerHTML = ''; render(); }
+function renderSheet() {
+  const s = S.sheet; if (!s) { $('#layer').innerHTML = ''; return; }
+  let h = '';
+  const p = prof();
+  if (s.type === 'profiles') {
+    h = `<h2>Whose meds?</h2>${visible().map(x => `<button class="btn" style="width:100%;margin-top:8px;text-align:left" data-act="pick-profile" data-id="${x.id}">${esc(x.name)}${x.owner === S.viewer ? (isKidProfile(x) ? '' : isPrivate(x) ? ' · private' : ' · shared') : isKidProfile(x) ? '' : ' · shared with you'}${x.id === p.id ? ' · showing' : ''}</button>`).join('')}<p class="note">A grown-up's own profile stays on their phone unless they share it.</p>`;
+  } else if (s.type === 'dose') {
+    const it = findItem(p, s.med, s.due); if (!it) return closeSheet();
+    const m = it.med, t = now(), early = it.due - t;
+    const last = p.log.filter(e => (m.group ? e.gid === m.id.slice(2) : e.medId === m.id) && e.kind === 'taken').pop();
+    h = `<div class="medrow" style="grid-template-columns:auto 1fr">${icon(m)}<div><h2>${esc(m.name)}</h2><p class="sub" style="margin:0">${esc(m.group ? m.memberMeds.map(x => x.name + ' (' + doseLabel(x) + ')').join(', ') : doseLabel(m))} · ${it.status === 'any' ? 'any time today' : it.status === 'meal' ? 'after the next meal' : it.status === 'wake' ? 'after waking up' : it.status === 'wait' ? 'after ' + esc(it.waitFor) : 'due ' + tf(it.due)}${it.beforeMin ? ', ' + esc(beforeNote(it)) : ''}</p></div></div>
+    <p class="rule" style="color:var(--mute);font-weight:600">${esc(ruleText(m, p))}</p>
+    ${last ? `<p>Last taken ${df(last.t)} at ${tf(last.t)}${last.by ? ' by ' + esc(byName(last.by)) : ''}.</p>` : ''}
+    ${it.status === 'any' && (it.waitFor || early > MIN) ? `<p class="err">Best ${it.waitFor ? 'after ' + esc(it.waitFor) + ' is taken' : 'from ' + tf(it.due)}: ${esc(it.why)}. Taking it now can move other doses later.</p>` : it.status === 'any' ? '' : it.status === 'wait' ? `<p class="err">This one normally waits for ${esc(it.waitFor)}. If it is taken now, ${esc(it.waitFor)} will wait for it instead.</p>` : early > 15 * MIN && it.status !== 'meal' ? `<p class="err">This dose is not due for ${dur(early)}. Taking it now moves the rest of the day earlier.</p>` : ''}
+    ${!person(S.viewer).kid && p.owner !== S.viewer ? `<p>You are marking this for ${esc(p.name)}.</p>` : ''}
+    ${m.group ? `<label class="f">Which pills were taken?<small>Uncheck any that were not. They show as skipped.</small></label>${m.memberMeds.map(x => `<label class="tog"><input type="checkbox" data-gtake="${esc(x.id)}" checked><span><b>${esc(x.name)}</b><small>${esc(doseLabel(x))}</small></span></label>`).join('')}` : ''}
+    <button class="big" data-act="${it.status === 'due' || it.status === 'late' || (it.status === 'any' && !it.waitFor && early <= MIN) ? 'take-one' : 'takenow'}" data-med="${esc(m.id)}" data-due="${it.due}">${it.status === 'due' || it.status === 'late' || it.status === 'any' ? 'Taken now' : 'Taking it now'}</button>
+    <label class="f" for="tat">Took it at another time</label><div class="inline"><input type="time" id="tat" value="${new Date(t).toTimeString().slice(0, 5)}" style="max-width:160px"><button class="btn" data-act="take-at">Save</button></div>
+    <div class="btns"><button class="btn" data-act="skip" data-med="${esc(m.id)}">Skip this dose</button><button class="btn" data-act="sheet-close">Close</button></div>`;
+  } else if (s.type === 'skip') {
+    const meds = s.meds.map(id => unitOf(p, id) || medOf(p, id)).filter(Boolean);
+    const must = meds.filter(m => !m.canSkip);
+    h = `<h2>Skip ${esc(meds.map(m => m.name).join(' and '))}?</h2><p>The schedule moves on without ${meds.length > 1 ? 'them' : 'it'} and it shows as skipped.</p>${must.length ? `<p class="err">${esc(must.map(m => m.name).join(', '))} is marked must-take. Check with a grown-up first.</p>` : ''}<div class="btns"><button class="btn pri" data-act="skip-yes">Skip it</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
+  } else if (s.type === 'reset') {
+    h = `<h2>Start over</h2><p>Both choices set the test clock to 8:50 AM today and clear every change.</p><div class="btns" style="flex-direction:column"><button class="btn pri" data-act="reset-empty">Clean start: no meds, no history</button><button class="btn" data-act="reset-yes">Sample meds and a week of history</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
+  } else if (s.type === 'copy') {
+    h = `<h2>${esc(s.title)}</h2><p class="sub">${s.copied ? 'Copied. Paste it into a text or email.' : 'Select the text and copy it.'}</p><textarea readonly id="copytext">${esc(s.text)}</textarea><div class="btns"><button class="btn" data-act="sheet-close">Done</button></div>`;
+  } else if (s.type === 'weekly') {
+    const m = weekEmail(p, now());
+    h = `<h2>Weekly summary email</h2><p class="sub">To: ${esc(m.to)}</p><p><b>${esc(m.subject)}</b></p><textarea readonly id="copytext" style="min-height:300px">${esc(m.body)}</textarea>
+    <p class="note">${PROD ? 'Weekly emails start once the family Google Sheet is connected. For now you can copy it.' : "In the real app the family's Google Sheet helper sends this from your Gmail on schedule. The prototype only shows it."}</p>
+    <div class="btns"><button class="btn" data-act="wk-copy">Copy</button><button class="btn" data-act="sheet-close">Close</button></div>`;
+  } else if (s.type === 'join') {
+    const x = person(s.id);
+    h = `<h2>Setup link for ${esc(x.name)}'s phone</h2><p>Text this to ${esc(x.name)}. On the phone: open the link, tap Add to Home Screen, then set up the alarm Shortcut once.</p><textarea readonly id="copytext" style="min-height:110px">${esc(joinLink(s.id))}</textarea>
+    <p class="note">Test link: the script part is filled in once the family Sheet is set up.</p>
+    <div class="btns"><button class="btn" data-act="wk-copy">Copy</button><button class="btn" data-act="sheet-close">Close</button></div>`;
+  } else if (s.type === 'catchup') {
+    // Kept simple on purpose: one Yes or No per dose. The app fills in the times (when each would have been due).
+    const tgt = s.med ? findItem(p, s.med, s.due) : null;
+    const cu = s.cu || (s.cu = E.catchUp(p, now(), tgt && tgt.medId));
+    const rows = cu.items, kid = isKid();
+    s.ans = s.ans || rows.map(() => null);
+    const warn = s.warn ? `<p><b>${kid ? 'Wait. Check with a grown-up.' : 'Wait. This may be too soon.'}</b></p>` + s.warn.map(i => `<p class="err">${esc(issueText(i))}</p>`).join('') + `<p>${kid ? 'If you already took it, log it so the record is right. A grown-up will see it.' : 'Log it only if it was really taken. The record will show it was logged ahead of the plan.'}</p>` : '';
+    h = `<h2>${rows.length ? (tgt ? `Before ${esc(tgt.med.name)}: were these taken?` : 'Were these taken?') : `Log ${esc(tgt.med.name)} now?`}</h2>` +
+      (rows.length ? `<p class="sub">Tap Yes or No for each.</p><div class="list">${rows.map((r, i) => `<div class="cu"><span class="nm">${icon(r.med)}${esc(r.med.name)}</span><div class="seg yn"><button data-act="cu-ans" data-i="${i}" data-v="yes" aria-pressed="${s.ans[i] === 'yes'}" aria-label="Yes, ${esc(r.med.name)} was taken">Yes</button><button data-act="cu-ans" data-i="${i}" data-v="no" aria-pressed="${s.ans[i] === 'no'}" aria-label="No, ${esc(r.med.name)} was not taken">No</button></div></div>`).join('')}</div>`
+        : `<p>${tgt.status === 'meal' ? 'It normally waits for a meal and I just ate.' : tgt.status === 'wake' ? 'It normally waits until you tap I\'m up.' : tgt.status === 'wait' ? `It normally waits for ${esc(tgt.waitFor)}.` : `The app planned it for ${tf(tgt.due)}.`}</p>`) + warn +
+      `<div class="btns" style="flex-direction:column"><button class="btn pri" data-act="catchup-go">${s.warn ? (kid ? 'I already took it' : 'It was taken. Log it.') : rows.length ? (tgt ? `Done. ${esc(tgt.med.name)} taken now` : 'Done') : 'Yes, log it now'}</button><button class="btn" data-act="sheet-close">${s.warn ? (kid ? 'I have not taken it' : 'Not yet. Cancel.') : 'Cancel'}</button></div>`;
+  } else if (s.type === 'sched') {
+    const many = visible().filter(x => x.meds.length).length > 1;
+    const inc = s.who === 'all' ? visible().filter(x => x.meds.length) : [p];
+    const priv = inc.filter(x => isPrivate(x));
+    const em = emailsOf(), withMail = people().filter(x => em[x.id]);
+    const mail = schedEmail(inc, s.range);
+    s.mail = mail; s.priv = priv.length > 0;
+    h = `<h2>Email the schedule</h2>
+    <label class="f">What</label><div class="seg"><button data-act="sched-range" data-v="today" aria-pressed="${s.range === 'today'}">Today</button><button data-act="sched-range" data-v="week" aria-pressed="${s.range === 'week'}">Next 7 days</button></div>
+    ${many ? `<label class="f">Whose</label><div class="seg"><button data-act="sched-who" data-v="one" aria-pressed="${s.who !== 'all'}">${esc(p.name)}</button><button data-act="sched-who" data-v="all" aria-pressed="${s.who === 'all'}">Everyone you can see</button></div>` : ''}
+    <label class="f">Send to</label>${withMail.map(x => `<label class="tog"><input type="checkbox" data-schedto="${x.id}" ${s.to.indexOf(x.id) >= 0 ? 'checked' : ''}><span><b>${esc(x.name)}</b><small>${esc(em[x.id])}</small></span></label>`).join('') || '<p class="note">No family email addresses yet. Add them in Setup, or type one below.</p>'}
+    <label class="f" for="schedother">Another address<small>Optional, like a babysitter or grandparent.</small></label><input type="email" id="schedother" value="${esc(s.other || '')}" placeholder="name@example.com" autocomplete="off">
+    <label class="f">Preview</label><textarea readonly id="schedtext" style="min-height:180px">${esc('Subject: ' + mail.subject + '\n\n' + mail.body)}</textarea>
+    ${s.priv && LIVE.sheet ? `<p class="note">${esc(priv.map(x => x.name).join(' and '))}'s profile is private, so this goes through your phone's Mail app and never passes through the family Sheet.</p>` : ''}
+    ${s.err ? `<p class="err">${esc(s.err)}</p>` : ''}
+    <div class="btns">${s.priv || !LIVE.sheet ? '' : '<button class="btn pri" data-act="sched-send">Send</button>'}<button class="btn${s.priv || !LIVE.sheet ? ' pri' : ''}" data-act="sched-mail">Open in Mail app</button><button class="btn" data-act="sched-copy">Copy</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
+  } else if (s.type === 'import') {
+    if (!s.result) {
+      h = `<h2>Import meds from a sheet</h2>
+      <p>Fill in the template on a laptop: one row per medication. Select the rows <b>including the header row</b>, copy, and paste here. Nothing changes until you check the preview.</p>
+      <p class="note">Re-importing updates meds with the same name and keeps their history. Meds that are not in the sheet are left alone.${PROD ? '' : ' In the real app this pulls straight from the Med setup tab of the family Sheet.'}</p>
+      <label class="f" for="imptext">Rows from the sheet</label><textarea id="imptext" style="min-height:150px" placeholder="Paste here">${esc(s.text || '')}</textarea>
+      <div class="btns"><button class="btn pri" data-act="import-check">Check the rows</button><button class="btn" data-act="import-header">Copy the header row</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
+    } else {
+      const r = s.result;
+      const err = r.errors.length ? `<p class="err"><b>Fix ${r.errors.length === 1 ? 'this' : 'these ' + r.errors.length} in the sheet, then paste again:</b></p><ul class="imp">${r.errors.map(e => `<li>${e.row ? `<b>Row ${e.row}${e.col ? ', ' + esc(e.col) : ''}:</b> ` : ''}${esc(e.msg)}</li>`).join('')}</ul>` : '';
+      const plans = r.plans.map(pl => `<h3 style="margin:14px 0 4px">${esc(pl.person.name)}</h3><ul class="imp">${pl.add.map(m => `<li>Add <b>${esc(m.name)}</b>: ${esc(timingText(m))}</li>`).join('')}${pl.update.map(u => `<li>Update <b>${esc(u.med.name)}</b>: ${u.changes.length ? esc(u.changes.join(', ')) : 'no changes'}</li>`).join('')}${pl.groups.map(g => `<li>Group <b>${esc(g.name)}</b>: ${esc(g.members.join(', '))}</li>`).join('')}${pl.keep.length ? `<li class="muted">Not in the sheet, left as is: ${esc(pl.keep.join(', '))}</li>` : ''}</ul>`).join('');
+      const warn = r.warnings.length ? `<p class="note">${r.warnings.map(w => `${w.row ? 'Row ' + w.row + (w.col ? ', ' + esc(w.col) : '') + ': ' : ''}${esc(w.msg)}`).join('<br>')}</p>` : '';
+      h = `<h2>${r.errors.length ? 'Almost there' : 'Ready to import'}</h2>${err}${r.errors.length ? '' : plans}${warn}
+      <div class="btns">${r.errors.length ? '' : '<button class="btn pri" data-act="import-go">Import</button>'}<button class="btn" data-act="import-back">Back</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
+    }
+  } else if (s.type === 'mute') {
+    const t = now(), eod = E.nextDay(t) - MIN;
+    const opts = [[1, '1 hour'], [2, '2 hours'], [3, '3 hours']].map(([h, l]) => [Math.min(t + h * HR, eod), l]).concat([[eod, 'Rest of today']]);
+    const due = E.plan(p, t).items.filter(i => i.alarm);
+    h = `<h2>Pause alarms</h2><p>For a movie or a meeting. Nothing rings until the time you pick. Doses still show on this screen and still count, so they can be taken quietly.</p>
+    ${due.length ? `<p class="note">Next alarm: ${esc(due[0].med.name)} at ${tf(due[0].due)}.</p>` : ''}
+    ${isKid() ? `<p class="note">The grown-ups get a text saying alarms are paused.</p>` : ''}
+    <div class="btns" style="flex-direction:column">${opts.map(([u, l]) => `<button class="btn${l === '2 hours' ? ' pri' : ''}" data-act="mute-go" data-until="${u}">${l}${l === 'Rest of today' ? '' : ` (until ${tf(u)})`}</button>`).join('')}<button class="btn" data-act="sheet-close">Cancel</button></div>`;
+  } else if (s.type === 'safety') {
+    const kid = isKid();
+    h = `<h2>${kid ? 'Wait. Check with a grown-up.' : 'Wait. This may be too soon.'}</h2>${s.issues.map(i => `<p class="err">${esc(issueText(i))}</p>`).join('')}
+    <p>${kid ? 'If you already took it, tap I already took it so the record is right. A grown-up will see it.' : 'Log it only if it was really taken. The record will show it.'}</p>
+    <div class="btns" style="flex-direction:column"><button class="btn pri" data-act="safety-no">${kid ? 'I have not taken it' : 'Not yet. Cancel.'}</button><button class="btn" data-act="safety-yes">${kid ? 'I already took it' : 'It was taken. Log it.'}</button></div>`;
+  } else if (s.type === 'fix') {
+    const e = p.log[s.i]; if (!e) return closeSheet();
+    const m = medOf(p, e.medId) || { name: '?' };
+    h = `<h2>${esc(m.name)}</h2><p class="sub">Due ${df(e.due != null ? e.due : e.t)} at ${tf(e.due != null ? e.due : e.t)}${byName(e.by) ? ' · logged by ' + esc(byName(e.by)) : ''}</p>
+    <label class="f">What happened</label><div class="seg">${[['taken', 'Taken'], ['skipped', 'Skipped'], ['missed', 'Missed']].map(([v, l]) => `<button data-act="fix-kind" data-v="${v}" aria-pressed="${(s.kind || e.kind) === v}">${l}</button>`).join('')}</div>
+    ${(s.kind || e.kind) === 'taken' ? `<label class="f" for="fixt">Time taken</label><input type="time" id="fixt" value="${new Date(e.t).toTimeString().slice(0, 5)}" style="max-width:160px">` : ''}
+    <div class="btns"><button class="btn pri" data-act="fix-save">Save</button><button class="btn" data-act="sheet-close">Cancel</button>${s.confirmDel ? '<button class="btn danger" data-act="fix-del-yes">Remove for good</button>' : '<button class="btn danger" data-act="fix-del">Remove entry</button>'}</div>`;
+  } else if (s.type === 'day') {
+    const recs = E.dayRecords(p, s.key);
+    h = `<h2>${esc(new Date(E.keyStart(s.key)).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }))}</h2><div class="list">${recs.map(x => `<button class="it" data-act="fix" data-i="${p.log.indexOf(x.entry)}"><span class="tm">${tf(x.entry.t)}</span><span><span class="nm">${icon(x.med)}${esc(x.med.name)}</span><span class="why">due ${tf(x.entry.due)}</span></span><span class="tag ${x.result === 'ontime' ? 'ok' : x.result === 'missed' ? 'late' : ''}">${{ ontime: 'on time', late: 'late', skipped: 'skipped', missed: 'missed' }[x.result]}</span></button>`).join('') || '<div class="empty">Nothing logged.</div>'}</div><div class="btns"><button class="btn" data-act="sheet-close">Close</button></div>`;
+  } else if (s.type === 'ate-check') {
+    const its = E.plan(p, now()).items.filter(i => s.ids.indexOf(i.medId) >= 0 && i.status === 'any');
+    if (!its.length) return closeSheet();
+    h = `<h2>Did you take ${esc(its.map(i => i.med.name).join(' and '))} before eating?</h2><p>It works best right before a meal.</p><div class="btns" style="flex-direction:column"><button class="btn pri" data-act="ate-took">Yes, before I ate</button><button class="btn" data-act="sheet-close">No, not this time</button></div>`;
+  } else if (s.type === 'person-add') {
+    h = `<h2>Add a person</h2><label class="f" for="newname">Name</label><input type="text" id="newname" value="${esc(s.name || '')}" placeholder="What the family calls them">
+    <label class="f">They are</label><div class="seg"><button data-act="newkind" data-v="kid" aria-pressed="${!!s.kid}">A child</button><button data-act="newkind" data-v="adult" aria-pressed="${!s.kid}">A grown-up</button></div>
+    <p class="note">${s.kid ? "A child's profile is shared with every grown-up, and setup on their phone sits behind the PIN." : "A grown-up's profile starts private to their own phone."}</p>${S.editErr ? `<p class="err">${esc(S.editErr)}</p>` : ''}
+    <div class="btns"><button class="btn pri" data-act="person-save">Add</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
+  } else if (s.type === 'person-del') {
+    const x = person(s.id);
+    h = `<h2>Remove ${esc(x.name)}?</h2><p>${esc(x.name)}'s profile, medications and history are removed from every phone. This cannot be undone.</p><div class="btns"><button class="btn danger" data-act="person-del-yes">Remove ${esc(x.name)}</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
+  } else if (s.type === 'code-new') {
+    h = `<h2>Make a new family code?</h2><p>Every phone stops syncing until it opens a new setup link. This phone switches to the new code right away.</p><div class="btns"><button class="btn danger" data-act="code-new-yes">Make a new code</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
+  } else if (s.type === 'backup-copy') {
+    h = `<h2>Backup</h2><p class="sub">Copy this text and keep it somewhere safe, like a note or an email to yourself. Restore a backup reads it back.</p><textarea readonly id="copytext" style="min-height:160px">${esc(s.text)}</textarea><div class="btns"><button class="btn pri" data-act="wk-copy">Copy</button><button class="btn" data-act="sheet-close">Done</button></div>`;
+  } else if (s.type === 'restore') {
+    const r = s.check;
+    h = `<h2>Restore a backup</h2>` + (!r || r.err ? `<p>Pick the backup file, or paste the backup text. Nothing changes until you confirm.</p>
+    <label class="f" for="bkfile">Backup file</label><input type="file" id="bkfile" accept=".json,application/json,text/plain">
+    <label class="f" for="bktext">Or paste the backup text</label><textarea id="bktext" style="min-height:110px" placeholder="Paste here">${esc(s.text || '')}</textarea>
+    ${r && r.err ? `<p class="err">${esc(r.err)}</p>` : ''}
+    <div class="btns"><button class="btn pri" data-act="restore-check">Check the backup</button><button class="btn" data-act="sheet-close">Cancel</button></div>`
+      : `<p>Backup from ${esc(df(r.at) + ' at ' + tf(r.at))}: ${esc(r.summary)}.</p><p class="err">Restoring replaces everything on this phone with the backup. A copy of what is on the phone now is kept, just in case.</p>
+    <div class="btns"><button class="btn danger" data-act="restore-go">Replace with the backup</button><button class="btn" data-act="restore-back">Back</button><button class="btn" data-act="sheet-close">Cancel</button></div>`);
+  } else if (s.type === 'erase') {
+    h = `<h2>Erase everything on this phone?</h2><p>This removes every person, medication and all history from this phone, and cannot be undone. Save a backup first if you might want it.</p><div class="btns"><button class="btn danger" data-act="erase-yes">Erase everything</button><button class="btn" data-act="sheet-close">Cancel</button></div>`;
+  } else if (s.type === 'editor') h = editorHtml(p);
+  else if (s.type === 'geditor') h = groupEditorHtml(p);
+  else if (s.type === 'del-group') h = `<h2>Delete ${esc(S.gdraft.name)}?</h2><p>The pills stay. Each one goes back to its own schedule.</p><div class="btns"><button class="btn danger" data-act="gdel-yes">Delete group</button><button class="btn" data-act="back-geditor">Cancel</button></div>`;
+  else if (s.type === 'del-med') h = `<h2>Delete ${esc(S.draft.name)}?</h2><p>This removes the med and all of its history. To keep the history, use Stop taking it instead.</p><div class="btns"><button class="btn danger" data-act="del-yes">Delete</button><button class="btn" data-act="back-editor">Cancel</button></div>`;
+  $('#layer').innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`;
+  try { $('.sheet').scrollIntoView({ block: 'nearest' }); } catch (e) {}
+}
+
+// Before-meal settings, shared by the med and group editors. Dose times are worked out from the meal times.
+function beforeFields(f, pre) {
+  return `<div class="inline"><input type="number" min="5" max="240" step="5" ${pre === 'g' ? 'data-gf' : 'data-df'}="freq.min" value="${E.beforeOf(f)}"><span>minutes before each meal</span></div>
+  <label class="f">Meal times<small>Pick the usual time for each meal it goes with. The alarm rings ahead of it, and after the dose a timer shows when it is OK to eat.</small></label>` +
+  (f.meals || []).map((t, i) => `<div class="inline" style="margin-top:6px"><input type="time" data-${pre}meal="${i}" value="${esc(t)}" style="max-width:160px"><button class="btn" data-act="del-${pre}meal" data-i="${i}">Remove</button></div>`).join('') +
+  `<button class="btn" style="margin-top:8px" data-act="add-${pre}meal">Add a meal</button><p class="note" id="${pre}beforeNote">${beforeSummary(f)}</p>`;
+}
+function beforeSummary(f) {
+  const d0 = E.dayStart(now()), sl = E.slotTimes(f, d0) || [], p = prof();
+  if (!sl.length) return '';
+  const q = sl.filter(t => E.isQuiet(t, p));
+  return `Doses at ${sl.map(tf).join(', ')}.` + (q.length ? ` ${q.map(tf).join(' and ')} ${q.length > 1 ? 'are' : 'is'} outside alarm hours (${hm12(p.alarmStart || '09:00')} to ${/^(24|00):00$/.test(p.alarmEnd || '24:00') ? 'midnight' : hm12(p.alarmEnd)}), so ${q.length > 1 ? 'they show' : 'it shows'} on screen with no sound.` : '');
+}
+function anyFields(f, attr) {
+  const chk = attr === 'data-gf' ? 'data-gbe' : 'data-dchk';
+  return `<div class="inline"><input type="number" min="1" max="8" ${attr}="freq.count" value="${f.count || 1}"><span>times a day, at least</span><input type="number" min="0" max="24" step="0.5" ${attr}="freq.minGapH" value="${f.minGapH || 0}"><span>hours apart</span></div>
+  <label class="tog"><input type="checkbox" ${chk}="beforeEating" ${f.beforeEating ? 'checked' : ''}><span><b>Take right before eating</b><small>For something like an acid reducer. Shows as Before you eat. If I just ate is tapped first, the app asks whether it was taken.</small></span></label>
+  <p class="note">No alarm and never late. It stays on Today until it is taken or skipped. Not taken by midnight counts as missed. It waits on its own if a keep-apart rule needs room.</p>`;
+}
+// Course dates and weekdays, for meds with their own timing.
+function courseFields(m) {
+  const f = m.freq || {}, some = m.days && m.days.length;
+  return `<label class="f">Course<small>Leave the last day blank if it keeps going.</small></label><div class="inline"><label class="mini">First day<input type="date" data-df="from" value="${esc(m.from || '')}"></label><label class="mini">Last day<input type="date" data-df="until" value="${esc(m.until || '')}"></label></div>
+  ${f.type === 'every' ? '' : `<label class="f">Which days</label><div class="seg"><button data-act="days-all" aria-pressed="${!some}">Every day</button><button data-act="days-some" aria-pressed="${!!some}">Some days</button></div>${some ? `<div class="seg days" style="margin-top:8px">${DSHORT.map((d, i) => `<button data-act="day-tog" data-v="${i}" aria-pressed="${m.days.indexOf(i) >= 0}" aria-label="${DAYS[i]}">${d}</button>`).join('')}</div>` : ''}`}`;
+}
+const freqOf = (v, f) => v === 'every' ? { type: 'every', hours: f.hours || 6 } : v === 'fixed' ? { type: 'fixed', times: f.times || ['09:00'] }
+  : v === 'before' ? { type: 'before', meals: f.meals || ['12:00'], min: f.min || 30 } : v === 'any' ? { type: 'any', count: f.count || 1, minGapH: f.minGapH || 0, beforeEating: f.beforeEating != null ? f.beforeEating : true }
+  : { type: 'daily', count: f.count || 1, minGapH: f.minGapH || 0 };
+// First dose of an every-few-hours med: whenever ready, or at a set time (to space two meds apart).
+function startPicker(f, act, attr) {
+  return `<label class="f">First dose<small>Use a set time to space two meds apart, like Tylenol 3 hours after Advil. It only applies until the first dose is taken; after that each dose counts from the last one.</small></label>
+  <div class="seg"><button data-act="${act}" data-v="ready" aria-pressed="${!f.start}">Whenever ready</button><button data-act="${act}" data-v="time" aria-pressed="${!!f.start}">At a set time</button></div>
+  ${f.start ? `<div class="inline" style="margin-top:8px"><input type="time" ${attr}="freq.start" value="${esc(f.start)}" style="max-width:160px"></div>` : ''}`;
+}
+function groupEditorHtml(p) {
+  const g = S.gdraft, f = g.freq;
+  const ft = (v, l) => `<button data-act="gftype" data-v="${v}" aria-pressed="${f.type === v}">${l}</button>`;
+  let freq = '';
+  if (f.type === 'every') freq = `<div class="inline"><span>Every</span><input type="number" min="1" max="48" step="0.5" data-gf="freq.hours" value="${f.hours}"><span>hours</span></div>${startPicker(f, 'gfstart', 'data-gf')}`;
+  else if (f.type === 'daily') freq = `<div class="inline"><input type="number" min="1" max="8" data-gf="freq.count" value="${f.count}"><span>times a day, at least</span><input type="number" min="0" max="24" step="0.5" data-gf="freq.minGapH" value="${f.minGapH || 0}"><span>hours apart</span></div>`;
+  else if (f.type === 'before') freq = beforeFields(f, 'g');
+  else if (f.type === 'any') freq = anyFields(f, 'data-gf');
+  else freq = (f.times || []).map((t, i) => `<div class="inline" style="margin-top:6px"><input type="time" data-gtime="${i}" value="${esc(t)}" style="max-width:160px"><button class="btn" data-act="del-gtime" data-i="${i}">Remove</button></div>`).join('') + `<button class="btn" style="margin-top:8px" data-act="add-gtime">Add a time</button>`;
+  return `<h2>${g._new ? 'Add a group' : 'Edit ' + esc(g.name)}</h2>
+  <label class="f" for="gname">Group name</label><input type="text" id="gname" data-gf="name" value="${esc(g.name)}" placeholder="Morning pills">
+  <label class="f">Pills in this group<small>A pill can be in more than one group, for example a pill taken morning and night.</small></label>
+  ${p.meds.map(m => `<label class="tog"><input type="checkbox" data-gmem="${esc(m.id)}" ${g.members.indexOf(m.id) >= 0 ? 'checked' : ''}><span><b>${esc(m.name)}</b><small>${esc(doseLabel(m))}</small></span></label>`).join('')}
+  <label class="f">When</label><div class="seg">${ft('fixed', 'Set times')}${ft('daily', 'Times a day')}${ft('every', 'Every few hours')}${ft('before', 'Before meals')}${ft('any', 'Any time')}</div><div style="margin-top:10px">${freq}</div>
+  ${f.type === 'daily' ? `<label class="tog"><input type="checkbox" data-gchk="meal" ${g.afterMealMin > 0 ? 'checked' : ''}><span><b>Take after a meal</b><small>The I just ate button starts a timer for the whole group.</small></span></label>${g.afterMealMin > 0 ? `<div class="inline" style="margin-top:8px"><input type="number" min="1" max="120" data-gf="afterMealMin" value="${g.afterMealMin}"><span>minutes after eating</span></div>` : ''}` : ''}
+  ${S.editErr ? `<p class="err">${esc(S.editErr)}</p>` : ''}
+  <div class="btns"><button class="btn pri" data-act="save-group">Save</button><button class="btn" data-act="sheet-close">Cancel</button>${g._new ? '' : '<button class="btn danger" data-act="del-group">Delete group</button>'}</div>`;
+}
+function editorHtml(p) {
+  const m = S.draft, f = m.freq, others = p.meds.filter(x => x.id !== m.id);
+  const inGroups = groupsOf(p).filter(g => (g.members || []).indexOf(m.id) >= 0);
+  const ft = (v, l) => `<button data-act="ftype" data-v="${v}" aria-pressed="${f.type === v}">${l}</button>`;
+  let freq = '';
+  if (f.type === 'every') freq = `<div class="inline"><span>Every</span><input type="number" min="1" max="48" step="0.5" data-df="freq.hours" value="${f.hours}"><span>hours, counted from when the last dose was taken</span></div>${startPicker(f, 'fstart', 'data-df')}`;
+  else if (f.type === 'daily') freq = `<div class="inline"><input type="number" min="1" max="8" data-df="freq.count" value="${f.count}"><span>times a day, at least</span><input type="number" min="0" max="24" step="0.5" data-df="freq.minGapH" value="${f.minGapH || 0}"><span>hours apart</span></div>`;
+  else if (f.type === 'before') freq = beforeFields(f, 'm');
+  else if (f.type === 'any') freq = anyFields(f, 'data-df');
+  else freq = (f.times || []).map((t, i) => `<div class="inline" style="margin-top:6px"><input type="time" data-time="${i}" value="${esc(t)}" style="max-width:160px"><button class="btn" data-act="del-time" data-i="${i}" aria-label="Remove time">Remove</button></div>`).join('') + `<button class="btn" style="margin-top:8px" data-act="add-time">Add a time</button>`;
+  const ap = m.apart || { hours: 0, from: 'all' };
+  return `<h2>${m._new ? 'Add a medication' : 'Edit ' + esc(m.name)}</h2>
+  <label class="f" for="mname">Name</label><input type="text" id="mname" data-df="name" value="${esc(m.name)}" placeholder="What the family calls it">
+  <label class="f" for="mqty">Pills per dose<small>The Take now picture shows this many pills. For a liquid, use 1 and write the amount, like 5 mL.</small></label><div class="inline"><input type="number" id="mqty" min="1" max="12" data-df="qty" value="${qtyOf(m)}"><input type="text" id="mdose" data-df="dose" value="${esc(baseDose(m))}" placeholder="tablet" style="max-width:220px" aria-label="What it is"></div>
+  <label class="f">Color and shape<small>Match the real pill so it is easy to spot.</small></label><div class="inline">${COLORS.map(c => `<button class="sw" style="background:${c}" data-act="color" data-v="${c}" aria-pressed="${m.color === c}" aria-label="Color"></button>`).join('')}</div>
+  <div class="seg" style="margin-top:8px">${['capsule', 'round', 'oval'].map(s => `<button data-act="shape" data-v="${s}" aria-pressed="${m.shape === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('')}</div>
+  ${inGroups.length ? `<p class="note" style="margin:14px 0 0">Taken with ${esc(inGroups.map(g => g.name).join(' and '))}. Its time comes from the group, so change the time there.</p>` : `<label class="f">How often</label><div class="seg">${ft('every', 'Every few hours')}${ft('daily', 'Times a day')}${ft('fixed', 'Set times')}${ft('before', 'Before meals')}${ft('any', 'Any time')}</div><div style="margin-top:10px">${freq}</div>`}
+  ${f.type === 'daily' && !inGroups.length ? `<label class="tog"><input type="checkbox" data-dchk="meal" ${m.afterMealMin > 0 ? 'checked' : ''}><span><b>Take after a meal</b><small>The I just ate button starts a timer.</small></span></label>${m.afterMealMin > 0 ? `<div class="inline" style="margin-top:8px"><input type="number" min="1" max="120" data-df="afterMealMin" value="${m.afterMealMin}"><span>minutes after eating</span></div>` : ''}` : ''}
+  ${inGroups.length ? '' : courseFields(m)}
+  <label class="f" for="mnote">Instructions<small>Shown on the Take now card, like "Full glass of water".</small></label><input type="text" id="mnote" data-df="note" value="${esc(m.note || '')}" placeholder="Optional">
+  <label class="f">Pills on hand<small>Counts down as doses are taken. Leave blank to skip refill reminders.</small></label><div class="inline"><input type="number" min="0" max="2000" data-df="onHand" value="${m.onHand != null ? m.onHand : ''}" aria-label="Pills on hand"><span>pills, warn at</span><input type="number" min="1" max="60" data-df="refillDays" value="${m.refillDays || 7}" aria-label="Days left to warn"><span>days left</span></div>
+  <label class="tog"><input type="checkbox" data-dchk="apart" ${ap.hours > 0 ? 'checked' : ''}><span><b>Keep apart from other meds</b><small>No other dose within this many hours before or after.</small></span></label>
+  ${ap.hours > 0 ? `<div class="inline" style="margin-top:8px"><input type="number" min="0.5" max="12" step="0.5" data-df="apart.hours" value="${ap.hours}"><span>hours from</span></div><div class="seg" style="margin-top:8px"><button data-act="apart-all" aria-pressed="${ap.from === 'all'}">All other meds</button>${others.map(o => `<button data-act="apart-one" data-v="${esc(o.id)}" aria-pressed="${Array.isArray(ap.from) && ap.from.indexOf(o.id) >= 0}">${esc(o.name)}</button>`).join('')}</div>` : ''}
+  ${f.type === 'any' && !inGroups.length ? '' : `<label class="tog"><input type="checkbox" data-dchk="strict" ${m.strict ? 'checked' : ''}><span><b>Strict</b><small>On: this med keeps its time and other meds move to give it room. Off: it slides later when another dose runs late.</small></span></label>`}
+  <label class="tog"><input type="checkbox" data-dchk="canSkip" ${m.canSkip ? 'checked' : ''}><span><b>OK to skip if missed</b><small>Off marks it must-take.</small></span></label>
+  <label class="f">Most doses in one day<small>Leave blank for no limit. Use the label or pharmacist's number.</small></label><input type="number" min="1" max="24" data-df="maxPerDay" value="${m.maxPerDay || ''}">
+  ${S.editErr ? `<p class="err">${esc(S.editErr)}</p>` : ''}
+  <div class="btns"><button class="btn pri" data-act="save-med">Save</button><button class="btn" data-act="sheet-close">Cancel</button>${m._new || finished(m) ? '' : '<button class="btn" data-act="stop-med">Stop taking it</button>'}${m._new ? '' : '<button class="btn danger" data-act="del-med">Delete</button>'}</div>`;
+}
+
+// ---------- actions ----------
+function findItem(p, medId, due) {
+  const items = E.plan(p, now()).items.filter(i => i.medId === medId);
+  return items.find(i => Math.abs(i.due - due) < 2 * MIN) || items[0];
+}
+function logDoses(items, kind, t, skipIds, force) {
+  const p = prof(), before = dayInfo(p, now()).complete, by = S.viewer, byNm = person(S.viewer).name;
+  // Safety: too soon after the last dose, or over the 24-hour limit. Ask before logging.
+  if (kind === 'taken' && !force) {
+    const issues = [].concat.apply([], items.map(it => E.doseCheck(p, it, t)));
+    if (issues.length) { S.pending = { items, kind, t, skipIds }; openSheet({ type: 'safety', issues }); return; }
+  }
+  const n0 = p.log.length;
+  items.forEach(it => E.logItem(p, it, kind, t, by, skipIds));
+  S.undo = { pid: p.id, viewer: S.viewer, from: n0, n: p.log.length - n0, label: `${kind === 'taken' ? 'Logged' : 'Skipped'} ${items.map(i => i.med.name).join(' and ')} at ${tf(t)}.` };
+  S.pending = null;
+  save();
+  if (kind === 'taken') {
+    const names = items.map(i => i.med.group ? `${i.med.name} (${i.med.memberMeds.filter(m => !(skipIds || []).includes(m.id)).map(m => m.name).join(', ')})` : i.med.name).join(' and ');
+    const to = p.textTo.filter(id => id !== S.viewer && shareOf(p).indexOf(id) >= 0).map(id => person(id).name);
+    const msg = S.viewer === p.owner ? `${p.name} took ${names} at ${tf(t)}.` : `${byNm} marked ${p.name}'s ${names} taken at ${tf(t)}.`;
+    const bm = items.find(i => i.beforeMin);
+    toast(`Logged ${names} at ${tf(t)}.${bm ? ` Eat at ${tf(t + bm.beforeMin * MIN)}.` : ''}`, to.length && LIVE.texts ? `Text to ${to.join(' and ')}: "${msg}" (Test mode: nothing sent.)` : '');
+  } else toast(`Skipped. The schedule moved on.`, '');
+  S.sheet = null; $('#layer').innerHTML = '';
+  render();
+  if (!before && dayInfo(p, now()).complete) { clearTimeout(celebrateTimer); celebrateTimer = setTimeout(celebrate, 850); }
+}
+// Plain words for a safety-check finding.
+function issueText(i) {
+  const when = t => E.dayKey(t) === E.dayKey(now()) ? 'at ' + tf(t) : df(t) + ' at ' + tf(t);
+  if (i.kind === 'soon') return `${i.med} was last taken ${when(i.last)}. It is every ${i.gapH} h, so the next one is OK at ${tf(i.okAt)}.`;
+  if (i.kind === 'apart') return `${i.owner} keeps ${i.gapH} h apart from ${i.owner === i.med ? i.other : i.med}. ${i.other} was taken ${when(i.otherAt)}, ${dur(Math.abs(now() - i.otherAt))} ago.`;
+  return `${i.med} has been taken ${i.count} times in the last 24 hours. The most is ${i.max}.`;
+}
+// Catch up: log forgotten doses at their times, then (optionally) the dose being taken now. Every rule can be
+// overridden; the record keeps what really happened, and overridden entries are marked.
+function catchUpGo() {
+  const p = prof(), s = S.sheet, t = now();
+  const tgt = s.med ? findItem(p, s.med, s.due) : null;
+  // Yes = taken at the time it would have been due. No (or no answer) = left on the list.
+  const rows = (s.cu.items || []).map((r, i) => ({ r, k: s.ans && s.ans[i] === 'yes' ? 'taken' : 'later', at: r.t }));
+  // Check the dose being taken now against the record as it will be, unless already confirmed.
+  if (tgt && !s.warn) {
+    const copy = JSON.parse(JSON.stringify(p));
+    rows.filter(x => x.k !== 'later').forEach(x => E.logItem(copy, { med: E.buildUnits(copy).find(u => u.id === x.r.medId) || x.r.med, due: x.r.due }, x.k, x.k === 'taken' ? x.at : x.r.due, S.viewer));
+    const it2 = E.plan(copy, t).items.find(i => i.medId === tgt.medId) || tgt;
+    const issues = E.doseCheck(copy, it2, t);
+    if (issues.length) { s.warn = issues; return renderSheet(); }
+  }
+  const before = dayInfo(p, t).complete, n0 = p.log.length;
+  rows.filter(x => x.k !== 'later').sort((a, b) => a.at - b.at).forEach(x => {
+    const u = E.buildUnits(p).find(u => u.id === x.r.medId) || x.r.med;
+    E.logItem(p, { med: u, due: x.r.due }, x.k, x.k === 'taken' ? x.at : x.r.due, S.viewer);
+  });
+  const nRows = p.log.length - n0;
+  if (tgt) {
+    const it2 = E.plan(p, t).items.find(i => i.medId === tgt.medId) || tgt, k0 = p.log.length;
+    E.logItem(p, it2, 'taken', t, S.viewer);
+    if (it2.status !== 'due' && it2.status !== 'late' || s.warn) p.log.slice(k0).forEach(e => { e.over = true; });
+  }
+  const names = rows.filter(x => x.k === 'taken').map(x => x.r.med.name);
+  S.undo = { pid: p.id, viewer: S.viewer, from: n0, n: p.log.length - n0, label: `${names.length ? 'Caught up ' + names.length + ' dose' + (names.length > 1 ? 's' : '') : ''}${names.length && tgt ? ', and logged ' : tgt ? 'Logged ' : ''}${tgt ? tgt.med.name + ' at ' + tf(t) : ''}.` };
+  save(); S.sheet = null; $('#layer').innerHTML = ''; render();
+  const to = p.textTo.filter(id => id !== S.viewer && shareOf(p).indexOf(id) >= 0).map(id => person(id).name);
+  toast(S.undo.label, (names.length ? `Logged: ${names.join(', ')}. ` : '') + (to.length && tgt && LIVE.texts ? `Text to ${to.join(' and ')} (test only).` : ''));
+  if (!before && dayInfo(p, now()).complete) { clearTimeout(celebrateTimer); celebrateTimer = setTimeout(celebrate, 850); }
+  return nRows;
+}
+function celebrate() {
+  const band = $('#band'); if (!band) return;
+  document.querySelectorAll('.bubble,.yay').forEach(x => x.remove());
+  const cols = ['#f7c948', '#e2574c', '#3c8a3c', '#2f6fd6', '#e67aa8'];
+  for (let i = 0; i < 36; i++) {
+    const c = document.createElement('span'); c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % cols.length]; c.style.animationDelay = Math.random() * .5 + 's';
+    band.appendChild(c); setTimeout(() => c.remove(), 3200);
+  }
+  const sq = $('#sq');
+  if (sq) {
+    sq.classList.remove('dance'); void sq.offsetWidth; sq.classList.add('dance');
+    const bub = document.createElement('div'); bub.className = 'bubble'; bub.textContent = 'Yay!!'; sq.appendChild(bub);
+    setTimeout(() => { bub.remove(); sq.classList.remove('dance'); }, 4200);
+  } else {
+    const y = document.createElement('div'); y.className = 'yay'; y.innerHTML = '<strong>Yay!!</strong><span>All done today!</span>'; band.appendChild(y); setTimeout(() => y.remove(), 4200);
+  }
+}
+function toast(a, b) {
+  clearTimeout(toastTimer);
+  if (S.weeklyNote) {
+    const n = S.weeklyNote; S.weeklyNote = null;
+    b = (b ? b + ' ' : '') + n.map(x => `${df(x.at)}, ${tf(x.at)}: ${x.name}'s weekly summary went to ${x.to.join(' and ')} (test only, nothing emailed).`).join(' ');
+  }
+  S.msg = { a, b };
+  renderBar();
+  toastTimer = setTimeout(() => { S.msg = null; renderBar(); }, b ? 8000 : 4500);
+}
+function copyText(title, text) {
+  S.sheet = { type: 'copy', title, text, copied: false };
+  const done = ok => { S.sheet.copied = ok; renderSheet(); if (!ok) { const ta = $('#copytext'); if (ta) ta.select(); } };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+}
+// The schedule ahead as an email: today, or the next 7 days, for one person or everyone this phone sees.
+function schedEmail(profiles, range) {
+  const t = now(), end = range === 'week' ? E.nextDay(E.dayStart(t) + 6 * DAY + 12 * HR) : E.nextDay(t);
+  const day = k => new Date(E.keyStart(k)).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  const keys = []; for (let d = E.dayStart(t); d < end; d = E.nextDay(d)) keys.push(E.dayKey(d));
+  const what = u => u.group ? `${u.name}: ${u.memberMeds.map(m => `${m.name} (${doseLabel(m)})`).join(', ')}` : `${u.name}, ${doseLabel(u)}`;
+  let body = '', notes = [], meals = null, ends = [];
+  profiles.forEach(x => {
+    const r = E.project(x, t, end);
+    meals = meals || r.usualMeals;
+    body += `${x.name.toUpperCase()}\n`;
+    keys.forEach((k, di) => {
+      const lines = [];
+      if (di === 0) E.dayRecords(x, k).forEach(rec => lines.push([rec.entry.t, `  Done ${tf(rec.entry.t)}  ${rec.med.name} (${rec.result === 'ontime' ? 'taken' : rec.result})`]));
+      r.doses.filter(dz => E.dayKey(dz.t) === k).forEach(dz => {
+        const extra = [dz.afterMealMin ? `${dz.afterMealMin} min after a meal` : '', dz.beforeMin ? `${dz.beforeMin} min before the ${tf(dz.mealAt)} meal` : '', dz.quiet ? 'overnight, no alarm' : '', dz.first ? 'first dose, whenever ready' : ''].filter(Boolean).join(', ');
+        const when = dz.wasDue ? `now (was due ${tf(dz.wasDue)})` : `${dz.approx ? 'about ' : ''}${tf(dz.t)}`;
+        lines.push([dz.t, `  ${when}  ${what(dz.unit)}${extra ? ` (${extra})` : ''}`]);
+      });
+      const ws = (r.waiting[k] || []).filter(w => !r.doses.some(dz => dz.medId === w.medId && E.dayKey(dz.t) === k));
+      ws.forEach(w => lines.push([Infinity, `  After ${w.wake ? 'waking up' : w.meal ? 'a meal' : w.waitFor}: ${what(w.unit)}`]));
+      Object.values(r.any[k] || {}).forEach(a => lines.push([Infinity, `  Any time: ${what(a.unit)}${a.count > 1 ? `, ${a.count} times` : ''}${a.beforeEating ? ', right before eating' : ''}`]));
+      if (!lines.length) return;
+      body += `${di === 0 ? 'Today, ' : ''}${day(k)}\n` + lines.sort((a, b) => a[0] - b[0]).map(l => l[1]).join('\n') + '\n\n';
+    });
+    x.meds.filter(m => !finished(m)).forEach(m => {
+      if (m.note) notes.push(`${m.name}: ${m.note}`);
+      if (m.until && m.until <= keys[keys.length - 1]) ends.push(`${m.name}: last day ${keyDate(m.until)}`);
+    });
+  });
+  const who = profiles.map(x => x.name).join(', ');
+  const subject = `Med schedule for ${who}: ${range === 'week' ? keyDate(keys[0]) + ' to ' + keyDate(keys[keys.length - 1]) : day(keys[0])}`;
+  body += (notes.length ? `Instructions\n${notes.map(n => '  ' + n).join('\n')}\n\n` : '') + (ends.length ? `Courses ending\n${ends.map(n => '  ' + n).join('\n')}\n\n` : '') +
+    `"about" times depend on meals (usual meal times ${meals.map(m => tf(E.dayStart(t) + m * MIN)).join(', ')}).\nMade ${df(t)} at ${tf(t)} by Pepper's Med Tracker. Times shift when doses are taken early or late; the app always has the latest.`;
+  return { subject, body };
+}
+function todayText(p) {
+  const d = dayInfo(p, now());
+  return `${p.name} · ${df(now())}\n` + (d.recs.length ? 'Done:\n' + d.recs.map(x => `  ${tf(x.entry.t)} ${x.med.name} (${x.result === 'ontime' ? 'on time' : x.result})`).join('\n') + '\n' : '') +
+    'Coming up:\n' + (d.r.items.length ? d.r.items.map(i => `  ${i.status === 'any' ? 'any time' : i.status === 'wake' ? 'after waking up' : i.status === 'meal' ? 'after meal' : i.status === 'wait' ? 'after ' + i.waitFor : tf(i.due)} ${i.med.group ? i.med.name + ' (' + memberNames(i.med) + ')' : i.med.name}${i.beforeMin ? ' (' + beforeNote(i) + ')' : ''}${i.status === 'late' ? ' (late)' : ''}${i.quiet && i.status !== 'any' ? ' (overnight, no alarm)' : ''}`).join('\n') : '  nothing');
+}
+function weekText(p) {
+  const d0 = E.dayStart(now()); let out = `${p.name} · last 7 days\n`;
+  for (let i = 6; i >= 0; i--) {
+    const day = d0 - i * DAY + 12 * HR, recs = E.dayRecords(p, E.dayKey(day));
+    const c = k => recs.filter(x => x.result === k).length;
+    out += `${new Date(day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}: ${c('ontime')} on time, ${c('late')} late, ${c('skipped')} skipped, ${c('missed')} missed\n`;
+  }
+  return out + `Streak: ${streak(p)} days`;
+}
+function newMed() { return { _new: true, id: 'm' + Date.now().toString(36), name: '', qty: 1, dose: 'tablet', color: COLORS[1], shape: 'round', freq: { type: 'daily', count: 1, minGapH: 0 }, afterMealMin: 0, apart: null, strict: false, canSkip: true, maxPerDay: null }; }
+function saveMed() {
+  const p = prof(), m = S.draft, f = m.freq;
+  S.editErr = '';
+  if (!m.name.trim()) S.editErr = 'Give it a name.';
+  else if (f.type === 'every' && !(f.hours > 0)) S.editErr = 'Hours must be more than 0.';
+  else if (f.type === 'daily' && !(f.count >= 1)) S.editErr = 'Times a day must be at least 1.';
+  else if (f.type === 'fixed' && !(f.times || []).filter(Boolean).length) S.editErr = 'Add at least one time.';
+  else if (f.type === 'before' && !(f.meals || []).filter(Boolean).length) S.editErr = 'Add at least one meal time.';
+  else if (f.type === 'before' && !(f.min >= 5)) S.editErr = 'Minutes before a meal must be at least 5.';
+  else if (f.type === 'any' && !(f.count >= 1)) S.editErr = 'Times a day must be at least 1.';
+  else if (m.apart && Array.isArray(m.apart.from) && !m.apart.from.length) S.editErr = 'Pick which meds to keep apart from.';
+  else if (m.from && m.until && m.until < m.from) S.editErr = 'The last day is before the first day.';
+  else if (m.days && !m.days.length) S.editErr = 'Pick at least one day, or choose Every day.';
+  else if (m.onHand != null && m.onHand !== '' && !(m.onHand >= 0)) S.editErr = 'Pills on hand must be 0 or more.';
+  if (S.editErr) return renderSheet();
+  const was = medOf(p, m.id);
+  if (m.onHand == null || m.onHand === '') { delete m.onHand; delete m.onHandAt; }
+  else if (!was || was.onHand !== m.onHand) m.onHandAt = now();
+  if (!m.from) delete m.from; if (!m.until) delete m.until; if (!m.note) delete m.note;
+  if (f.type === 'fixed') f.times = f.times.filter(Boolean);
+  if (f.type === 'before') f.meals = f.meals.filter(Boolean);
+  const clean = JSON.parse(JSON.stringify(m)); const isNew = clean._new; delete clean._new;
+  if (isNew) p.meds.push(clean); else p.meds[p.meds.findIndex(x => x.id === clean.id)] = clean;
+  save(); closeSheet(); toast(`${clean.name} saved. Today's plan is updated.`, '');
+}
+function saveGroup() {
+  const p = prof(), g = S.gdraft, f = g.freq;
+  S.editErr = '';
+  const mem = g.members.map(id => medOf(p, id)).filter(Boolean);
+  const clash = mem.find(m => m.apart && m.apart.hours > 0 && mem.length > 1 && (m.apart.from === 'all' || mem.some(o => o.id !== m.id && m.apart.from.indexOf(o.id) >= 0)));
+  if (!g.name.trim()) S.editErr = 'Give the group a name, like Morning pills.';
+  else if (!mem.length) S.editErr = 'Pick the pills in this group.';
+  else if (clash) S.editErr = `${clash.name} has to stay ${clash.apart.hours} h away from other meds, so it cannot share a group with them. Take it out, or change its keep-apart rule.`;
+  else if (f.type === 'every' && !(f.hours > 0)) S.editErr = 'Hours must be more than 0.';
+  else if (f.type === 'daily' && !(f.count >= 1)) S.editErr = 'Times a day must be at least 1.';
+  else if (f.type === 'fixed' && !(f.times || []).filter(Boolean).length) S.editErr = 'Add at least one time.';
+  else if (f.type === 'before' && !(f.meals || []).filter(Boolean).length) S.editErr = 'Add at least one meal time.';
+  else if (f.type === 'before' && !(f.min >= 5)) S.editErr = 'Minutes before a meal must be at least 5.';
+  else if (f.type === 'any' && !(f.count >= 1)) S.editErr = 'Times a day must be at least 1.';
+  if (S.editErr) return renderSheet();
+  if (f.type === 'fixed') f.times = f.times.filter(Boolean);
+  if (f.type === 'before') f.meals = f.meals.filter(Boolean);
+  const clean = JSON.parse(JSON.stringify(g)); const isNew = clean._new; delete clean._new;
+  p.groups = groupsOf(p);
+  if (isNew) p.groups.push(clean); else p.groups[p.groups.findIndex(x => x.id === clean.id)] = clean;
+  save(); closeSheet(); toast(`${clean.name} saved.`, `${mem.map(m => m.name).join(', ')} now share one time and one tap.`);
+}
+// Set the test clock to a time on the current test day. Going back clears taps made after that time.
+function setClock(v) {
+  if (!v) return;
+  const t0 = now(), nt = E.clock(E.dayStart(t0), v);
+  let cleared = 0;
+  if (nt < t0) S.profiles.forEach(x => { const n = x.log.length; x.log = x.log.filter(e => e.t <= nt); cleared += n - x.log.length; x.meals = (x.meals || []).filter(m => m <= nt); x.wakes = (x.wakes || []).filter(w => w <= nt); });
+  S.undo = null;
+  moveClock(nt); S.startAt = v; save(); lastBand = ''; render();
+  toast(`Test clock set to ${tf(nt)}.`, `${cleared ? `Taps after ${tf(nt)} were cleared. ` : ''}New day and Reset now start at ${tf(nt)} too.`);
+}
+function setViewer(id) {
+  S.viewer = id; S.unlocked = !person(S.viewer).kid; S.pinEntry = '';
+  const own = S.profiles.find(x => x.owner === S.viewer);
+  if (!visible().some(x => x.id === S.profileId)) S.profileId = own ? own.id : visible()[0].id;
+  lastBand = ''; save(); render();
+  const pl = people(), nx = pl[(pl.findIndex(x => x.id === id) + 1) % pl.length].name;
+  toast(`Now looking at ${person(S.viewer).name}'s phone.`, `${person(S.viewer).kid ? `Setup is behind the PIN (${S.pin}) here.` : 'Family cards for everyone you can see are under Pepper.'} Tap the name again for ${nx}'s phone.`);
+}
+function addPerson(name, kid) {
+  const id = newId('u'), grown = people().filter(x => !x.kid).map(x => x.id);
+  people().push({ id, name, kid: kid || undefined });
+  S.profiles.push({ id: id + 'prof', name, owner: id, shareWith: kid ? grown.slice() : [], textTo: kid ? grown.slice() : [], style: kid ? 'squirrel' : 'ring',
+    weekly: { on: false, to: kid ? grown.slice() : [id], day: 0, time: '19:00' }, alarmStart: '09:00', alarmEnd: '24:00', graceMin: 30, meds: [], groups: [], meals: [], log: [], closed: E.dayKey(E.dayStart(now()) - 12 * HR) });
+  emailsOf()[id] = ''; lastBand = ''; save();
+  return id;
+}
+function removePerson(id) {
+  S.people = people().filter(x => x.id !== id);
+  S.profiles = S.profiles.filter(x => x.owner !== id);
+  S.profiles.forEach(x => { x.shareWith = shareOf(x).filter(y => y !== id); x.textTo = (x.textTo || []).filter(y => y !== id); if (x.weekly) x.weekly.to = x.weekly.to.filter(y => y !== id); });
+  delete emailsOf()[id];
+  if (!S.profiles.some(x => x.id === S.profileId)) S.profileId = (S.profiles.find(x => x.owner === S.viewer) || visible()[0]).id;
+  S.undo = null; lastBand = ''; save();
+}
+function medListText(p) {
+  const cur = p.meds.filter(m => !finished(m)), done = p.meds.filter(m => finished(m) && m.until >= E.dayKey(now() - 30 * DAY));
+  const line = m => `- ${m.name}: ${doseLabel(m)}. ${ruleText(m, p).replace(/ · \d+ left.*$/, '')}.${m.note ? ' ' + m.note : ''}`;
+  return `${p.name}: medications as of ${df(now())}\n\n` + (cur.length ? cur.map(line).join('\n') : 'None') + (done.length ? `\n\nStopped in the last 30 days\n${done.map(line).join('\n')}` : '');
+}
+function setPath(o, path, v) { const k = path.split('.'); let x = o; for (let i = 0; i < k.length - 1; i++) x = x[k[i]] = x[k[i]] || {}; x[k[k.length - 1]] = v; }
+
+// ---------- real app: first open, backups, updates ----------
+const backupText = () => JSON.stringify({ app: 'ppt', kind: 'backup', at: Date.now(), appVer: VERSION, dv: DATA_VERSION, data: saved() });
+function backupSave() {
+  const text = backupText(), d = new Date(), pad = n => String(n).padStart(2, '0');
+  const name = `peppers-med-tracker-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+  const done = () => { S.lastBackup = Date.now(); save(); render(); toast('Backup saved.', 'Keep it somewhere other than this phone, like iCloud Drive or an email to yourself.'); };
+  let file = null; try { file = new File([text], name, { type: 'application/json' }); } catch (e) {}
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: "Pepper's Med Tracker backup" }).then(done, err => { if (!err || err.name !== 'AbortError') openSheet({ type: 'backup-copy', text }); });
+    return;
+  }
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); done();
+  } catch (e) { openSheet({ type: 'backup-copy', text }); }
+}
+function checkBackup(text) {
+  const bad = { err: "That is not a Pepper's Med Tracker backup. Pick the file the app saved, or paste all of its text." };
+  let o; try { o = JSON.parse(String(text || '').trim()); } catch (e) { return bad; }
+  const d = o && o.app === 'ppt' && o.kind === 'backup' ? o.data : null;
+  if (!d || !Array.isArray(d.profiles) || !Array.isArray(d.people)) return bad;
+  if ((o.dv || d.dv || 0) > DATA_VERSION) return { err: 'This backup comes from a newer version of the app. Check for an update in Setup first, then restore it.' };
+  const meds = d.profiles.reduce((n, x) => n + (x.meds || []).length, 0), doses = d.profiles.reduce((n, x) => n + (x.log || []).filter(e => e.kind === 'taken').length, 0);
+  return { data: d, at: o.at || 0, summary: `${d.people.map(x => x.name).join(', ') || 'nobody'}, ${meds} medication${meds === 1 ? '' : 's'}, ${doses} dose${doses === 1 ? '' : 's'} taken` };
+}
+let swReg = null;
+function showUpdate() { $('#updbox').innerHTML = `<div class="upd" role="status"><span>A new version is ready. Your data stays.</span><button class="btn" data-act="update-go">Update</button></div>`; }
+function setupUpdates() {
+  if (!('serviceWorker' in navigator)) return;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    swReg = reg;
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdate();
+    reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate(); }); });
+  }).catch(() => {});
+  // The new version takes over only after a tap on Update; then the page reloads once.
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController || reloading) return; reloading = true; location.reload(); });
+}
+function prodAction(a, b) {
+  if (!PROD) return false;
+  if (a === 'toast-close') { clearTimeout(toastTimer); S.msg = null; renderBar(); }
+  else if (a === 'noalarm-ok') { S.noAlarmSeen = true; save(); render(); }
+  else if (a === 'install-skip') { S.skipInstall = true; render(); }
+  else if (a === 'welcome-go') {
+    const name = ($('#wname').value || '').trim().slice(0, 40);
+    if (!name) { S.editErr = 'Type your first name.'; return render(), true; }
+    S.editErr = ''; const id = addPerson(name, false);
+    S.viewer = id; S.profileId = S.profiles.find(x => x.owner === id).id; S.tab = 'setup'; S.unlocked = true;
+    save(); lastBand = ''; render(); window.scrollTo(0, 0);
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+    toast(`Hi ${name}!`, 'Add your first medication below. Family members go in Family members.');
+  }
+  else if (a === 'backup-save') backupSave();
+  else if (a === 'backup-open') openSheet({ type: 'restore' });
+  else if (a === 'restore-back') { S.sheet.check = null; renderSheet(); }
+  else if (a === 'restore-check') {
+    const f = $('#bkfile') && $('#bkfile').files && $('#bkfile').files[0], typed = $('#bktext') ? $('#bktext').value : '';
+    S.sheet.text = typed;
+    const go = text => { S.sheet.check = checkBackup(text); renderSheet(); };
+    if (f) f.text().then(go, () => { S.sheet.check = { err: 'Could not read that file.' }; renderSheet(); }); else go(typed);
+  }
+  else if (a === 'restore-go') {
+    const r = S.sheet && S.sheet.check; if (!r || !r.data) return true;
+    keepCopy(JSON.stringify(saved()), 'before-restore');
+    const d = migrate(JSON.parse(JSON.stringify(r.data)));
+    S = Object.assign(d, { tab: 'today', sheet: null, msg: null, undo: null });
+    S.unlocked = !person(S.viewer).kid; $('#layer').innerHTML = ''; lastBand = ''; save(); render();
+    toast('Backup restored.', 'A copy of what was on the phone before is kept, just in case.');
+  }
+  else if (a === 'erase') openSheet({ type: 'erase' });
+  else if (a === 'erase-yes') {
+    try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k === KEY || k.indexOf(KEY + '-') === 0)) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    clearTimeout(wakeTimer); S = fresh(); $('#layer').innerHTML = ''; lastBand = ''; window.scrollTo(0, 0); render();
+    toast('Everything on this phone was erased.', '');
+  }
+  else if (a === 'update-check') {
+    if (!swReg) { toast('Updates work once the app is on your Home Screen.', ''); return true; }
+    toast('Checking for an update...', '');
+    swReg.update().then(() => {
+      if (swReg.waiting) { showUpdate(); toast('An update is ready.', 'Tap Update at the top.'); }
+      else if (swReg.installing) toast('Downloading an update.', 'An Update button appears at the top when it is ready.');
+      else toast('You have the latest version.', `Version ${VERSION}.`);
+    }, () => toast('Could not check right now.', 'Check your connection and try again.'));
+  }
+  else if (a === 'update-go') {
+    keepCopy(JSON.stringify(saved()), 'before-update'); save();
+    const w = swReg && swReg.waiting; if (w) w.postMessage('skip'); else location.reload();
+  }
+  else return false;
+  return true;
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, p = prof();
+  if (a === 'scrim') { if (ev.target === b) closeSheet(); return; }
+  if (prodAction(a, b)) return;
+  if (a === 'tab') { S.tab = b.dataset.tab; S.pinEntry = ''; S.pinErr = false; save(); render(); window.scrollTo(0, 0); }
+  else if (a === 'clock') { moveClock(now() + +b.dataset.min * MIN); save(); render(); if (S.weeklyNote) toast('Clock moved.', ''); }
+  else if (a === 'next') {
+    const t = now(), d = dayInfo(p, t), items = d.r.items;
+    if (S.tab !== 'today') { S.tab = 'today'; render(); }
+    if (!p.meds.length) { toast('No medications yet.', 'Add one in Setup first.'); return; }
+    if (items.some(i => i.status === 'due' || i.status === 'late')) { toast('A dose is on screen now.', 'Tap I took it or Skip, then Next.'); return; }
+    if (d.complete || !d.pend.length) { toast('All done for today.', 'Tap New day to test the next morning.'); return; }
+    const nx = items.find(i => i.status !== 'meal' && i.status !== 'wait' && i.status !== 'any' && i.status !== 'wake' && i.due > t + 30 * 1000);
+    const meal = items.find(i => i.status === 'meal' && (!nx || nx.due - i.due > HR));
+    if (meal && meal.due - t > 5 * MIN) { moveClock(meal.due); save(); render(); toast(`Clock moved to ${tf(meal.due)}.`, `Time to eat. Tap I just ate.`); return; }
+    if (meal) { toast('Next step is a meal.', 'Tap I just ate.'); return; }
+    if (!nx || (E.dayKey(nx.due) !== d.key && d.pend.some(i => i.status === 'any'))) { toast('Nothing else with a set time today.', d.pend.some(i => i.status === 'any') ? 'Any-time pills are on the Today screen. Take or skip them, or tap New day.' : 'Tap New day.'); return; }
+    moveClock(nx.due); save(); render(); if (S.weeklyNote) toast(`Clock moved to ${tf(nx.due)}.`, '');
+  }
+  else if (a === 'reset') { S.resetAsk = !S.resetAsk; S.clockAsk = false; renderBar(); }
+  else if (a === 'reset-cancel') { S.resetAsk = false; renderBar(); }
+  else if (a === 'phone') { const pl = people(); setViewer(pl[(pl.findIndex(x => x.id === S.viewer) + 1) % pl.length].id); }
+  else if (a === 'setclock-open') { S.clockAsk = !S.clockAsk; S.resetAsk = false; renderBar(); }
+  else if (a === 'setclock-cancel') { S.clockAsk = false; renderBar(); }
+  else if (a === 'setclock-go') { const v = $('#clockin') && $('#clockin').value; S.clockAsk = false; if (v) setClock(v); else renderBar(); }
+  else if (a === 'dance') celebrate();
+  else if (a === 'take-item') { const it = findItem(p, b.dataset.med, +b.dataset.due); if (it) logDoses([it], 'taken', now()); }
+  else if (a === 'wk-preview') openSheet({ type: 'weekly' });
+  else if (a === 'undo') {
+    const u = S.undo, x = u && S.profiles.find(y => y.id === u.pid);
+    if (x && u.kind === 'wake') { x.wakes = (x.wakes || []).filter(w => w !== u.at); S.undo = null; save(); render(); toast('Undone.', 'The day has not started yet.'); }
+    else if (x && x.log.length === u.from + u.n) { x.log.splice(u.from, u.n); S.undo = null; save(); render(); toast('Undone.', u.label.replace(/^(Logged|Skipped) /, 'Removed: ')); }
+  }
+  else if (a === 'catchup') openSheet({ type: 'catchup' });
+  else if (a === 'mute-open') openSheet({ type: 'mute' });
+  else if (a === 'mute-go') {
+    const until = +b.dataset.until, t = now(); p.mutedUntil = until; save(); closeSheet();
+    const off = E.plan(p, t).items.filter(i => i.muted).length;
+    const to = p.textTo.filter(id => id !== S.viewer && shareOf(p).indexOf(id) >= 0).map(id => person(id).name);
+    toast(`Alarms paused until ${tf(until)}.`, `${off} alarm${off === 1 ? '' : 's'} will stay quiet. Doses still show here.` + (S.viewer === p.owner && to.length ? ` Text to ${to.join(' and ')}: "${p.name} paused alarms until ${tf(until)}." (Test mode: nothing sent.)` : ''));
+  }
+  else if (a === 'mute-off') { delete p.mutedUntil; save(); render(); toast('Alarms are back on.', ''); }
+  else if (a === 'wake') {
+    const t = now(); p.wakes = (p.wakes || []).concat([t]);
+    S.undo = { kind: 'wake', pid: p.id, viewer: S.viewer, at: t, label: `Up at ${tf(t)}.` };
+    save(); render();
+    const nx = E.plan(p, t).items.filter(i => i.status === 'due' || i.status === 'late');
+    toast(`Good morning! The day started at ${tf(t)}.`, nx.length ? `Time for ${nx.map(i => i.med.name).join(' and ')}.` : 'Morning meds come up from now.');
+  }
+  else if (a === 'daymode') { p.wakeMode = b.dataset.v === 'wake'; if (p.wakeMode && !p.wakeBy) p.wakeBy = '11:00'; lastBand = ''; save(); render(); }
+  else if (a === 'import-open') openSheet({ type: 'import' });
+  else if (a === 'import-header') copyText('Header row', IM.headerRow());
+  else if (a === 'import-back') { S.sheet.result = null; renderSheet(); }
+  else if (a === 'import-check') {
+    const text = $('#imptext').value; S.sheet.text = text;
+    S.sheet.result = IM.check(text, { people: people(), profiles: S.profiles, defaultPerson: p.owner, canEdit: x => canEdit(x), year: new Date(now()).getFullYear() });
+    renderSheet();
+  }
+  else if (a === 'import-go') {
+    const res = IM.apply(S.sheet.result, () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), now());
+    S.undo = null; save(); closeSheet();
+    toast('Imported.', res.map(x => `${x.person}: ${x.added} added, ${x.updated} updated${x.groups ? `, ${x.groups} group${x.groups > 1 ? 's' : ''}` : ''}`).join('. ') + '.');
+  }
+  else if (a === 'sched-open') { const me = emailsOf()[S.viewer]; openSheet({ type: 'sched', range: b.dataset.range || 'today', who: 'one', to: me ? [S.viewer] : [], other: '' }); }
+  else if (a === 'sched-range' || a === 'sched-who') { S.sheet.other = $('#schedother').value; S.sheet[a === 'sched-range' ? 'range' : 'who'] = b.dataset.v; S.sheet.err = ''; renderSheet(); }
+  else if (a === 'sched-send' || a === 'sched-mail') {
+    const s = S.sheet, other = ($('#schedother').value || '').trim(); s.other = other;
+    if (other && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(other)) { s.err = `"${other}" does not look like an email address.`; return renderSheet(); }
+    const to = s.to.map(id => emailsOf()[id]).filter(Boolean).concat(other ? [other] : []);
+    if (!to.length) { s.err = 'Pick who gets it, or type an address.'; return renderSheet(); }
+    if (a === 'sched-mail') {
+      const url = `mailto:${to.join(',')}?subject=${encodeURIComponent(s.mail.subject)}&body=${encodeURIComponent(s.mail.body)}`;
+      try { window.location.href = url; } catch (e) {}
+      toast('Opening your Mail app.', 'If nothing opens here, use Copy and paste it into an email.');
+    } else {
+      closeSheet();
+      toast(`Schedule sent to ${to.join(', ')}.`, 'Test mode: nothing was emailed. The real app sends it from the family Gmail through the Google Sheet.');
+    }
+  }
+  else if (a === 'sched-copy') copyText('Schedule', 'Subject: ' + S.sheet.mail.subject + '\n\n' + S.sheet.mail.body);
+  else if (a === 'takenow') {
+    const it = findItem(p, b.dataset.med, +b.dataset.due);
+    if (!it) return;
+    openSheet({ type: 'catchup', med: it.medId, due: it.due });
+  }
+  else if (a === 'catchup-go') catchUpGo();
+  else if (a === 'cu-ans') { S.sheet.ans[+b.dataset.i] = b.dataset.v; renderSheet(); }
+  else if (a === 'safety-yes') { const q = S.pending; closeSheet(); if (q) logDoses(q.items, q.kind, q.t, q.skipIds, true); }
+  else if (a === 'safety-no') { S.pending = null; closeSheet(); toast('Not logged.', ''); }
+  else if (a === 'fix') openSheet({ type: 'fix', i: +b.dataset.i });
+  else if (a === 'fix-kind') { S.sheet.kind = b.dataset.v; renderSheet(); }
+  else if (a === 'fix-del') { S.sheet.confirmDel = true; renderSheet(); }
+  else if (a === 'fix-del-yes') { p.log.splice(S.sheet.i, 1); S.undo = null; save(); closeSheet(); toast('Entry removed.', ''); }
+  else if (a === 'fix-save') {
+    const e = p.log[S.sheet.i]; if (!e) return closeSheet();
+    const kind = S.sheet.kind || e.kind, v = $('#fixt') && $('#fixt').value;
+    e.kind = kind;
+    if (kind === 'taken') { if (v) { let t = E.clock(E.dayStart(e.due != null ? e.due : e.t), v); if (t > now()) t -= DAY; e.t = t; } if (e.by === 'auto') e.by = S.viewer; }
+    else e.t = e.due != null ? e.due : e.t;
+    S.undo = null; save(); closeSheet(); toast('Entry updated.', `${(medOf(p, e.medId) || { name: '?' }).name}: ${kind}${kind === 'taken' ? ' at ' + tf(e.t) : ''}.`);
+  }
+  else if (a === 'day') openSheet({ type: 'day', key: b.dataset.key });
+  else if (a === 'ate-took') { const its = E.plan(p, now()).items.filter(i => S.sheet.ids.indexOf(i.medId) >= 0 && i.status === 'any'); closeSheet(); logDoses(its, 'taken', now() - 2 * MIN); }
+  else if (a === 'copy-meds') copyText('Med list', medListText(p));
+  else if (a === 'person-add') { S.editErr = ''; openSheet({ type: 'person-add', kid: false }); }
+  else if (a === 'newkind') { S.sheet.name = $('#newname').value; S.sheet.kid = b.dataset.v === 'kid'; renderSheet(); }
+  else if (a === 'person-save') {
+    const name = ($('#newname').value || '').trim();
+    if (!name) { S.editErr = 'Give them a name.'; S.sheet.name = ''; return renderSheet(); }
+    addPerson(name, !!S.sheet.kid); S.editErr = ''; closeSheet(); toast(`${name} added.`, S.sheet === null ? 'Add their medications from their profile.' : '');
+  }
+  else if (a === 'person-del') openSheet({ type: 'person-del', id: b.dataset.id });
+  else if (a === 'person-del-yes') { const nm = person(S.sheet.id).name; removePerson(S.sheet.id); closeSheet(); toast(`${nm} removed.`, ''); }
+  else if (a === 'stop-med') {
+    const m = medOf(p, S.draft.id); m.until = E.dayKey(E.dayStart(now()) - 12 * HR);
+    save(); closeSheet(); toast(`${m.name} stopped.`, 'Its history stays in Week and in the weekly email.');
+  }
+  else if (a === 'join-link') openSheet({ type: 'join', id: b.dataset.id });
+  else if (a === 'code-new') openSheet({ type: 'code-new' });
+  else if (a === 'code-new-yes') { const f = familyOf(); f.code = newCode(); f.changed = now(); save(); closeSheet(); toast('New family code made.', 'Send each phone its new setup link from Setup.'); }
+  else if (a === 'wk-copy') { const tx = $('#copytext'); try { navigator.clipboard.writeText(tx.value).then(() => toast('Copied.', ''), () => tx.select()); } catch (e) { tx.select(); } }
+  else if (a === 'reset-yes' || a === 'reset-empty') {
+    clearTimeout(celebrateTimer);
+    S = seed(S.startAt);
+    if (a === 'reset-empty') S.profiles.forEach(x => { x.meds = []; x.groups = []; x.log = []; x.meals = []; });
+    S.tab = a === 'reset-empty' ? 'setup' : 'today'; S.unlocked = true; S.resetAsk = false;
+    save(); lastBand = ''; closeSheet(); window.scrollTo(0, 0);
+    toast(a === 'reset-empty' ? 'Clean start done: no meds, no history.' : 'Sample family restored.', `Clock set to ${tf(now())} today. ${a === 'reset-empty' ? 'Add a medication below.' : ''}`);
+  }
+  else if (a === 'newday') {
+    const t = now(), at = S.startAt || '08:50', am = E.clock(E.dayStart(t), at);
+    moveClock(t < am ? am : E.clock(E.dayStart(t) + DAY + 2 * HR, at)); save(); lastBand = ''; S.tab = 'today'; render();
+    toast(`New test day: ${df(S.simBase)}, ${tf(S.simBase)}.`, '');
+  }
+  else if (a === 'profiles') openSheet({ type: 'profiles' });
+  else if (a === 'pick-profile') { S.profileId = b.dataset.id; S.unlocked = !person(S.viewer).kid; lastBand = ''; save(); closeSheet(); }
+  else if (a === 'take-all') { const t = now(); logDoses(E.plan(p, t).items.filter(i => i.status === 'due' || i.status === 'late'), 'taken', t); }
+  else if (a === 'row') openSheet({ type: 'dose', med: b.dataset.med, due: +b.dataset.due });
+  else if (a === 'take-one' || a === 'take-at') {
+    const it = findItem(p, S.sheet.med, S.sheet.due); if (!it) return;
+    let t = now();
+    if (a === 'take-at') { const v = $('#tat').value; if (!v) return; t = E.clock(E.dayStart(now()), v); if (t > now()) t -= DAY; }
+    const off = [...document.querySelectorAll('[data-gtake]')].filter(x => !x.checked).map(x => x.dataset.gtake);
+    if (it.med.group && off.length === it.med.members.length) logDoses([it], 'skipped', t);
+    else logDoses([it], 'taken', t, off);
+  }
+  else if (a === 'skip') openSheet({ type: 'skip', meds: b.dataset.med.split(','), due: b.dataset.due ? +b.dataset.due : (S.sheet && S.sheet.due) });
+  else if (a === 'skip-yes') {
+    const items = E.plan(p, now()).items, pick = [];
+    S.sheet.meds.forEach(id => { const it = S.sheet.due ? findItem(p, id, S.sheet.due) : items.find(i => i.medId === id); if (it) pick.push(it); });
+    logDoses(pick, 'skipped', now());
+  }
+  else if (a === 'ate') {
+    const t = now(), last = p.meals[p.meals.length - 1];
+    if (last && t - last < 10 * MIN) { toast(`Already noted a meal at ${tf(last)}.`, ''); return; }
+    p.meals.push(t); save(); render();
+    const tm = E.plan(p, t).items.filter(i => i.status === 'timer');
+    const early = E.plan(p, t).items.find(i => i.status === 'meal' && E.dayKey(i.due) === E.dayKey(t));
+    const be = E.plan(p, t).items.filter(i => i.status === 'any' && i.beforeEating && !i.waitFor && i.due <= t + MIN);
+    if (be.length) openSheet({ type: 'ate-check', ids: be.map(i => i.medId) });
+    toast(tm.length ? `Timer started: ${tm.map(i => `${i.med.name} at ${tf(i.due)}`).join(', ')}.` : 'Meal noted.', tm.length ? 'An alarm rings when it is time.' : early ? `Too early for ${early.med.name}. A meal after ${tf(early.due - E.MEAL_WINDOW - early.med.afterMealMin * MIN)} counts for it.` : '');
+  }
+  else if (a === 'copy-today') copyText("Today's list", todayText(p));
+  else if (a === 'copy-week') copyText('Week summary', weekText(p));
+  else if (a === 'sheet-close') closeSheet();
+  else if (a === 'pin') {
+    const k = b.dataset.k; S.pinErr = false;
+    S.pinEntry = k === '⌫' ? (S.pinEntry || '').slice(0, -1) : ((S.pinEntry || '') + k).slice(0, 4);
+    if (S.pinEntry.length === 4) { if (S.pinEntry === S.pin) S.unlocked = true; else S.pinErr = true; S.pinEntry = ''; }
+    render();
+  }
+  else if (a === 'lock') { S.unlocked = false; render(); }
+  else if (a === 'grace') { p.graceMin = +b.dataset.v; save(); render(); }
+  else if (a === 'style') { p.style = b.dataset.v; lastBand = ''; save(); render(); }
+  else if (a === 'add-med') { S.draft = newMed(); S.editErr = ''; openSheet({ type: 'editor' }); }
+  else if (a === 'edit-med') { S.draft = JSON.parse(JSON.stringify(medOf(p, b.dataset.id))); S.editErr = ''; openSheet({ type: 'editor' }); }
+  else if (a === 'back-editor') openSheet({ type: 'editor' });
+  else if (a === 'add-group') { S.gdraft = { _new: true, id: 'g' + Date.now().toString(36), name: '', members: [], freq: { type: 'fixed', times: ['09:00'] }, afterMealMin: 0 }; S.editErr = ''; openSheet({ type: 'geditor' }); }
+  else if (a === 'edit-group') { S.gdraft = JSON.parse(JSON.stringify(groupsOf(p).find(g => g.id === b.dataset.id))); S.editErr = ''; openSheet({ type: 'geditor' }); }
+  else if (a === 'back-geditor') openSheet({ type: 'geditor' });
+  else if (S.gdraft && ['gftype', 'gfstart', 'add-gtime', 'del-gtime', 'add-gmeal', 'del-gmeal', 'save-group', 'del-group', 'gdel-yes'].indexOf(a) >= 0) {
+    const g = S.gdraft;
+    if (a === 'gfstart') { if (b.dataset.v === 'ready') delete g.freq.start; else g.freq.start = g.freq.start || '12:00'; }
+    else if (a === 'gftype') { const v = b.dataset.v; g.freq = freqOf(v, g.freq); if (v !== 'daily') g.afterMealMin = 0; }
+    else if (a === 'add-gmeal') g.freq.meals = (g.freq.meals || []).concat(['18:00']);
+    else if (a === 'del-gmeal') g.freq.meals.splice(+b.dataset.i, 1);
+    else if (a === 'add-gtime') g.freq.times = (g.freq.times || []).concat(['20:00']);
+    else if (a === 'del-gtime') g.freq.times.splice(+b.dataset.i, 1);
+    else if (a === 'save-group') return saveGroup();
+    else if (a === 'del-group') return openSheet({ type: 'del-group' });
+    else if (a === 'gdel-yes') { p.groups = groupsOf(p).filter(x => x.id !== g.id); save(); closeSheet(); toast(`${g.name} deleted.`, 'Its pills are back on their own schedules.'); return; }
+    renderSheet();
+  }
+  else if (S.draft && ['ftype', 'fstart', 'color', 'shape', 'add-time', 'del-time', 'add-mmeal', 'del-mmeal', 'days-all', 'days-some', 'day-tog', 'apart-all', 'apart-one', 'save-med', 'del-med', 'del-yes'].indexOf(a) >= 0) {
+    const m = S.draft;
+    if (a === 'fstart') { if (b.dataset.v === 'ready') delete m.freq.start; else m.freq.start = m.freq.start || '12:00'; }
+    else if (a === 'ftype') {
+      const v = b.dataset.v;
+      m.freq = freqOf(v, m.freq);
+      if (v !== 'daily') m.afterMealMin = 0;
+      if (v === 'any') m.strict = false;
+    }
+    else if (a === 'color') m.color = b.dataset.v;
+    else if (a === 'shape') m.shape = b.dataset.v;
+    else if (a === 'add-time') { m.freq.times = (m.freq.times || []).concat(['12:00']); }
+    else if (a === 'del-time') m.freq.times.splice(+b.dataset.i, 1);
+    else if (a === 'days-all') delete m.days;
+    else if (a === 'days-some') m.days = m.days && m.days.length ? m.days : [1, 2, 3, 4, 5];
+    else if (a === 'day-tog') { const v = +b.dataset.v; m.days = m.days.indexOf(v) >= 0 ? m.days.filter(x => x !== v) : m.days.concat([v]).sort(); }
+    else if (a === 'add-mmeal') m.freq.meals = (m.freq.meals || []).concat(['18:00']);
+    else if (a === 'del-mmeal') m.freq.meals.splice(+b.dataset.i, 1);
+    else if (a === 'apart-all') m.apart.from = 'all';
+    else if (a === 'apart-one') {
+      const id = b.dataset.v, cur = Array.isArray(m.apart.from) ? m.apart.from : [];
+      m.apart.from = cur.indexOf(id) >= 0 ? cur.filter(x => x !== id) : cur.concat([id]);
+    }
+    else if (a === 'save-med') return saveMed();
+    else if (a === 'del-med') return openSheet({ type: 'del-med' });
+    else if (a === 'del-yes') { p.groups = groupsOf(p).map(g => Object.assign(g, { members: g.members.filter(i => i !== m.id) })).filter(g => g.members.length); p.meds = p.meds.filter(x => x.id !== m.id); p.meds.forEach(x => { if (x.apart && Array.isArray(x.apart.from)) x.apart.from = x.apart.from.filter(i => i !== m.id); }); save(); closeSheet(); return; }
+    renderSheet();
+  }
+});
+document.addEventListener('change', ev => {
+  const el = ev.target, p = prof();
+  if (el.dataset.pf === 'name') { setName(p.owner, el.value); lastBand = ''; save(); render(); return; }
+  if (el.dataset.pname) { setName(el.dataset.pname, el.value); lastBand = ''; save(); render(); return; }
+  if (el.dataset.pin) { const v = el.value.trim(); if (/^\d{4}$/.test(v)) { S.pin = v; save(); toast('PIN changed.', `Setup on a child's phone now needs ${v}.`); } else { el.value = S.pin; toast('The PIN must be 4 digits.', ''); } return; }
+  if (el.dataset.schedto && S.sheet) { const id = el.dataset.schedto; S.sheet.other = $('#schedother').value; S.sheet.to = el.checked ? S.sheet.to.concat([id]) : S.sheet.to.filter(x => x !== id); renderSheet(); return; }
+  if (el.dataset.manage) {
+    const id = el.dataset.manage, cur = shareOf(p);
+    if (!el.checked && cur.filter(x => x !== id).length === 0) { el.checked = true; toast('Keep at least one grown-up.', ''); return; }
+    p.shareWith = el.checked ? cur.filter(x => x !== id).concat([id]) : cur.filter(x => x !== id);
+    p.textTo = el.checked ? p.textTo.filter(x => x !== id).concat([id]) : p.textTo.filter(x => x !== id);
+    if (p.weekly) p.weekly.to = p.weekly.to.filter(x => x === p.owner || p.shareWith.indexOf(x) >= 0);
+    lastBand = ''; save(); render(); return;
+  }
+  if (el.dataset.pf) { p[el.dataset.pf] = el.value; save(); render(); return; }
+  if (el.dataset.wk) { const w = weeklyOf(p); w[el.dataset.wk] = el.type === 'checkbox' ? el.checked : el.dataset.wk === 'day' ? +el.value : el.value; save(); render(); return; }
+  if (el.dataset.wkto) { const w = weeklyOf(p), id = el.dataset.wkto; w.to = el.checked ? w.to.filter(x => x !== id).concat([id]) : w.to.filter(x => x !== id); save(); render(); return; }
+  if (el.dataset.email) { emailsOf()[el.dataset.email] = el.value.trim(); save(); return; }
+  if (el.dataset.share) {
+    const id = el.dataset.share;
+    p.shareWith = el.checked ? shareOf(p).concat([id]) : shareOf(p).filter(x => x !== id);
+    p.textTo = el.checked ? p.textTo.filter(x => x !== id).concat([id]) : p.textTo.filter(x => x !== id);
+    lastBand = ''; save(); render();
+    toast(el.checked ? `${person(id).name} can now see ${p.name}.` : `${p.name} is hidden from ${person(id).name}.`, ''); return;
+  }
+  if (el.dataset.textto) { const id = el.dataset.textto; p.textTo = el.checked ? p.textTo.concat([id]) : p.textTo.filter(x => x !== id); save(); return; }
+  if (S.gdraft && el.dataset.gmem) { const id = el.dataset.gmem; S.gdraft.members = el.checked ? S.gdraft.members.concat([id]) : S.gdraft.members.filter(x => x !== id); return; }
+  if (S.gdraft && el.dataset.gchk) { S.gdraft.afterMealMin = el.checked ? 15 : 0; renderSheet(); return; }
+  if (S.gdraft && el.dataset.gbe) { S.gdraft.freq.beforeEating = el.checked; return; }
+  if (S.draft && el.dataset.dchk) {
+    const m = S.draft, k = el.dataset.dchk;
+    if (k === 'meal') m.afterMealMin = el.checked ? 15 : 0;
+    else if (k === 'beforeEating') m.freq.beforeEating = el.checked;
+    else if (k === 'apart') m.apart = el.checked ? { hours: 2, from: 'all' } : null;
+    else m[k] = el.checked;
+    renderSheet();
+  }
+});
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (S.gdraft) {
+    if (el.dataset.gf) setPath(S.gdraft, el.dataset.gf, el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value);
+    if (el.dataset.gtime != null) S.gdraft.freq.times[+el.dataset.gtime] = el.value;
+    if (el.dataset.gmeal != null) S.gdraft.freq.meals[+el.dataset.gmeal] = el.value;
+    const gn = $('#gbeforeNote'); if (gn) gn.textContent = beforeSummary(S.gdraft.freq);
+    return;
+  }
+  if (!S.draft) return;
+  if (el.dataset.df) { const n = el.type === 'number'; setPath(S.draft, el.dataset.df, n ? (el.value === '' ? null : +el.value) : el.value); }
+  if (el.dataset.time != null) S.draft.freq.times[+el.dataset.time] = el.value;
+  if (el.dataset.mmeal != null) S.draft.freq.meals[+el.dataset.mmeal] = el.value;
+  const mn = $('#mbeforeNote'); if (mn) mn.textContent = beforeSummary(S.draft.freq);
+});
+document.addEventListener('toggle', ev => { const d = ev.target; if (d && d.dataset && d.dataset.fold) { S.fold = S.fold || {}; S.fold[d.dataset.fold] = d.open; } }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && S.sheet) closeSheet(); });
+
+function tick() {
+  const t = now(), c = $('#clk');
+  if (c) c.textContent = new Date(t).toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + tf(t) + ' ✎';
+  document.querySelectorAll('[data-cd]').forEach(el => {
+    const ms = +el.dataset.cd - t;
+    el.textContent = el.dataset.f === 'mmss' ? mmss(ms) : (ms > 0 ? 'in ' + dur(ms) : 'now');
+  });
+}
+
+S = load() || (PROD ? fresh() : seed());
+S.unlocked = !person(S.viewer).kid;
+if (PROD) {
+  document.body.classList.add('prod');
+  if (S.appVer !== VERSION) { S.appVer = VERSION; if (people().length) save(); }
+  // Coming back to the app (unlocking the phone, switching apps) redraws with the real time; leaving it stops the timer.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearTimeout(wakeTimer); return; }
+    render(); if (swReg) swReg.update().catch(() => {});
+  });
+  window.addEventListener('pageshow', ev => { if (ev.persisted) render(); });
+}
+render();
+if (PROD) setupUpdates();
+// Prototype: no timer at all; the test clock only moves when a test button is tapped.
+// Real app: one timer for the next change on screen, only while the app is open and visible (see schedule()).
+// Hook for automated checks.
+window.__mt = { get S() { return S; }, set S(v) { S = v; }, E, render, save, rng, now, KEY, dayInfo, PROD, LIVE, VERSION, nextChange: t => nextChange(t), migrate, checkBackup, backupText };
+}
+</script>
+</body>
+</html>
