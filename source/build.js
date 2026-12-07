@@ -33,7 +33,7 @@ fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), prod);
 const hash = crypto.createHash('sha256').update(prod).digest('hex').slice(0, 10);
 const files = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
-fs.writeFileSync(path.join(out, 'sw.js'), `// Pepper's Med Tracker: keeps the app on the phone so it opens with no signal.
+fs.writeFileSync(path.join(out, 'sw.js'), `// Pepper's Meds: keeps the app on the phone so it opens with no signal.
 // A new build changes BUILD below, which is how the phone notices an update.
 const BUILD = '${appVer}-${hash}';
 const CACHE = 'ppt-' + BUILD;
@@ -57,7 +57,7 @@ self.addEventListener('fetch', e => {
 });
 `);
 fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
-  id: './', name: "Pepper's Med Tracker", short_name: "Pepper's Med Tracker", start_url: './', scope: './', display: 'standalone',
+  id: './', name: "Pepper's Meds", short_name: "Pepper's Meds", start_url: './', scope: './', display: 'standalone',
   background_color: '#a7dbf5', theme_color: '#a7dbf5',
   icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }]
 }, null, 2) + '\n');

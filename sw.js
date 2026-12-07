@@ -1,6 +1,6 @@
-// Pepper's Med Tracker: keeps the app on the phone so it opens with no signal.
+// Pepper's Meds: keeps the app on the phone so it opens with no signal.
 // A new build changes BUILD below, which is how the phone notices an update.
-const BUILD = '1.0-09a5a4b634';
+const BUILD = '1.0.1-c391159874';
 const CACHE = 'ppt-' + BUILD;
 const FILES = ["./","./index.html","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png"];
 self.addEventListener('install', e => {

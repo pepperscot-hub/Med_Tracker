@@ -17,6 +17,8 @@ def serve():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), h)
     threading.Thread(target=srv.serve_forever, daemon=True).start(); return srv
 URL = 'http://localhost:8765/Med_Tracker/'
+VER = re.search(r"const VERSION = PROD \? '([^']+)'", open('/home/claude/medtracker/dist/index.html').read()).group(1)
+NEW = VER + '.9'
 STANDALONE = "Object.defineProperty(navigator, 'standalone', { get: () => true });"
 HIDDEN = "let __h = false; Object.defineProperty(document, 'hidden', { get: () => __h }); window.__setHidden = v => { __h = v; document.dispatchEvent(new Event('visibilitychange')); };"
 
@@ -48,7 +50,7 @@ async def main():
         check('Home Screen first' in await txt(pg, '#view'), 'A1 first open in Safari: asks to add to Home Screen first')
         check(not await has(pg, '#testbar') and not await has(pg, '.notes'), 'A2 no test bar and no test notes in the real app')
         check(await txt(pg, '#tabs') == '', 'A3 no tabs before setup')
-        check(await pg.evaluate('__mt.PROD') and await pg.evaluate('__mt.VERSION') == '1.0', 'A4 build is the real app, version 1.0')
+        check(await pg.evaluate('__mt.PROD') and await pg.evaluate('__mt.VERSION') == VER, f'A4 build is the real app, version {VER}')
         await click(pg, '[data-act=install-skip]')
         check(await has(pg, '#wname'), 'A5 "continue in Safari" goes to the name screen')
         await click(pg, '[data-act=welcome-go]')
@@ -58,7 +60,7 @@ async def main():
         check(st == {'n': 1, 'name': 'Alex', 'viewer': True, 'prof': 1, 'priv': True, 'style': 'ring', 'tab': 'setup'}, f'A7 "Alex" creates one grown-up, private profile, opens Setup {st}')
         check('Hi Alex' in await txt(pg, '#toastbox'), 'A8 greeting shows as a toast above the tabs')
         raw = await pg.evaluate("JSON.parse(localStorage.getItem('peppers-med-tracker'))")
-        check(raw and raw['app'] == 'ppt' and raw['dv'] == 1 and raw['appVer'] == '1.0', 'A9 saved under the permanent key with data version 1')
+        check(raw and raw['app'] == 'ppt' and raw['dv'] == 1 and raw['appVer'] == VER, 'A9 saved under the permanent key with data version 1')
         sv = await txt(pg, '#view')
         check('Backup' in sv and 'Erase everything on this phone' in sv and 'Check for an update' in sv, 'A10 Setup has Backup and About sections')
         check('Family code' not in sv and 'setup link' not in sv.lower(), 'A11 no family code or setup links yet')
@@ -167,7 +169,7 @@ async def main():
         # Save a backup (download on a laptop; the iPhone uses the share sheet)
         async with pg.expect_download() as dl: await click(pg, '[data-act=backup-save]')
         d = await dl.value
-        check(re.match(r'peppers-med-tracker-backup-2026-12-07\.json', d.suggested_filename) and 'Last backup: Mon, Dec 7' in await txt(pg, '#view'), f'C11 Save a backup makes a dated file and notes the time ({d.suggested_filename})')
+        check(re.match(r'peppers-meds-backup-2026-12-07\.json', d.suggested_filename) and 'Last backup: Mon, Dec 7' in await txt(pg, '#view'), f'C11 Save a backup makes a dated file and notes the time ({d.suggested_filename})')
         # save failure is reported, not silent
         await pg.evaluate("() => { Storage.prototype.setItem = function () { throw new Error('QuotaExceededError'); }; }")
         await click(pg, '[data-act=style][data-v=squirrel]')
@@ -194,22 +196,22 @@ async def main():
         check('Offline med' in await txt(pg, '#view') and await S(pg, 'S.people[0].name') == 'Alex', 'D2 with no signal the app still opens, with its data')
         await ctx.set_offline(False)
         # publish a new version
-        h = open(APP + '/index.html').read().replace("const VERSION = PROD ? '1.0'", "const VERSION = PROD ? '1.0.1'")
+        h = re.sub(r"const VERSION = PROD \? '[^']+'", "const VERSION = PROD ? '" + NEW + "'", open(APP + '/index.html').read())
         open(APP + '/index.html', 'w').write(h)
-        s2 = re.sub(r"const BUILD = '[^']+'", "const BUILD = '1.0.1-test'", open(APP + '/sw.js').read()); open(APP + '/sw.js', 'w').write(s2)
+        s2 = re.sub(r"const BUILD = '[^']+'", "const BUILD = 'next-test'", open(APP + '/sw.js').read()); open(APP + '/sw.js', 'w').write(s2)
         await click(pg, '#tabs [data-tab=setup]'); await click(pg, '[data-act=update-check]')
         await pg.wait_for_selector('#updbox .upd', timeout=10000)
         check('A new version is ready' in await txt(pg, '#updbox'), 'D3 a new version shows an Update button')
         check('Offline med' in await S(pg, 'S.profiles[0].meds.map(m => m.name).join()'), 'D4 nothing changes until Update is tapped')
         async with pg.expect_navigation(): await click(pg, '[data-act=update-go]')
         await pg.wait_for_timeout(400)
-        check(await pg.evaluate('__mt.VERSION') == '1.0.1', 'D5 Update loads the new version')
+        check(await pg.evaluate('__mt.VERSION') == NEW, 'D5 Update loads the new version')
         st = await S(pg, '({ name: S.people[0].name, med: S.profiles[0].meds.map(m => m.name).join(), ver: S.appVer })')
         keys = await pg.evaluate('Object.keys(localStorage)')
-        check(st == {'name': 'Alex', 'med': 'Offline med', 'ver': '1.0.1'}, f'D6 after the update all data is still there {st}')
-        check(any(k.endswith('before-update') for k in keys) and any(k.endswith('before-1.0') for k in keys), 'D7 safety copies were kept before the update')
+        check(st == {'name': 'Alex', 'med': 'Offline med', 'ver': NEW}, f'D6 after the update all data is still there {st}')
+        check(any(k.endswith('before-update') for k in keys) and any(k.endswith('before-' + VER) for k in keys), 'D7 safety copies were kept before the update')
         await ctx.set_offline(True); await pg.reload(); await pg.wait_for_timeout(300)
-        check(await pg.evaluate('__mt.VERSION') == '1.0.1' and 'Offline med' in await txt(pg, '#view'), 'D8 the new version works offline too')
+        check(await pg.evaluate('__mt.VERSION') == NEW and 'Offline med' in await txt(pg, '#view'), 'D8 the new version works offline too')
         allerrs += pg.errs; await ctx.close()
 
         # ---------- E. Fit on small phones ----------

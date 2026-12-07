@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Pepper's Med Tracker",
-  "short_name": "Pepper's Med Tracker",
+  "name": "Pepper's Meds",
+  "short_name": "Pepper's Meds",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

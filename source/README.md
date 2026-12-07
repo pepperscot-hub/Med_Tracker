@@ -1,4 +1,4 @@
-# Pepper's Med Tracker: source
+# Pepper's Meds: source
 
 The files at the top of this repository are the app itself, as GitHub Pages serves it. This folder holds what they are built from.
 
@@ -12,7 +12,7 @@ To publish a new version: run `node build.js` and `python3 make_icons.py`, then 
 
 ## Keeping the family's data through updates
 
-- The real app saves on the phone under the key `peppers-med-tracker`. That key never changes.
+- The real app saves on the phone under the key `peppers-med-tracker` (the app's name for a few hours on Dec 6). That key never changes, even though the app is now called Pepper's Meds.
 - When the shape of the saved data changes, raise `DATA_VERSION` and add one step to `MIGRATIONS`. Old steps are never edited or removed, so a phone that skipped several updates still runs every step in order.
 - Before an update, a restore or a migration, the app keeps a copy of the data exactly as it was (the newest 3 copies are kept). Data it cannot read is set aside, never written over.
 - The app's web address must never change: phones keep their data under it.

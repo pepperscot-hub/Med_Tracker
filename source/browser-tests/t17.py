@@ -28,8 +28,8 @@ async def main():
         cards = lambda: pg.locator('#view > section.card').all_inner_texts()
 
         # ---------- name ----------
-        check(await pg.title() == "Pepper's Med Tracker", 'N1 page title is Pepper\'s Pill Tracker')
-        check(await pg.evaluate("document.querySelector('meta[name=apple-mobile-web-app-title]').content") == "Pepper's Med Tracker", 'N2 Home Screen label is Pepper\'s Pills')
+        check(await pg.title() == "Pepper's Meds", 'N1 page title is Pepper\'s Pill Tracker')
+        check(await pg.evaluate("document.querySelector('meta[name=apple-mobile-web-app-title]').content") == "Pepper's Meds", 'N2 Home Screen label is Pepper\'s Pills')
 
         # ---------- Parent 2: the day starts when they're up ----------
         await phone_to('Parent 2'); await click('.fc[data-id=p2prof]')
@@ -87,7 +87,7 @@ async def main():
         await phone_to('Parent 2'); await click('.fc[data-id=p2prof]'); await tab('today')
         await click('[data-act=sched-open]'); await click('[data-act=sched-range][data-v=week]')
         pv = await pg.input_value('#schedtext')
-        check("by Pepper's Med Tracker" in pv and 'Morning pills' in pv, '4a schedule email names the app and lists Morning pills')
+        check("by Pepper's Meds" in pv and 'Morning pills' in pv, '4a schedule email names the app and lists Morning pills')
         check('about ' in pv.split('Morning pills')[0].split('\n')[-1], '4b Morning pills times are "about" (they depend on waking and eating)')
         await click('.sheet [data-act=sheet-close]')
         await pg.reload(); await W(250)

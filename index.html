@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pepper's Med Tracker</title>
-<meta name="apple-mobile-web-app-title" content="Pepper's Med Tracker">
+<title>Pepper's Meds</title>
+<meta name="apple-mobile-web-app-title" content="Pepper's Meds">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1154,6 +1154,7 @@ const PROD = true;
 // The prototype shows every feature in test mode.
 const LIVE = PROD ? { alarms: false, texts: false, sheet: false } : { alarms: true, texts: true, sheet: true };
 // The real app's storage key never changes, so every update finds the data already on the phone.
+// (It keeps the Dec 6 name "Pepper's Med Tracker" on purpose: phones already have data under it.)
 const KEY = PROD ? 'peppers-med-tracker' : 'medtracker-proto-v04';
 // Data version: raised only when the saved data's shape changes. migrate() upgrades older data in place.
 const DATA_VERSION = 1;
@@ -1204,7 +1205,7 @@ const unitOf = (p, id) => E.buildUnits(p).find(u => u.id === id);
 const groupsOf = p => p.groups || [];
 const pillsN = u => u.group ? u.members.length : 1;
 const memberNames = u => u.memberMeds.map(m => m.name).join(', ');
-const VERSION = PROD ? '1.0' : 'v19';
+const VERSION = PROD ? '1.0.1' : 'v19';
 function dur(ms) { const m = Math.max(0, Math.round(ms / MIN)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
 function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1359,17 +1360,17 @@ function render() {
 // Safari's), then say whose phone it is.
 function renderWelcome() {
   renderBar();
-  $('#band').innerHTML = `<div class="top"><div class="toprow"><span class="chip" style="cursor:default">Pepper's Med Tracker</span></div></div><div class="trail"><div class="branch"></div><div class="sq" style="left:calc(50% - 40px)">${SQ}</div></div>`;
+  $('#band').innerHTML = `<div class="top"><div class="toprow"><span class="chip" style="cursor:default">Pepper's Meds</span></div></div><div class="trail"><div class="branch"></div><div class="sq" style="left:calc(50% - 40px)">${SQ}</div></div>`;
   $('#tabs').innerHTML = '';
   const v = $('#view');
   if (!isStandalone() && !S.skipInstall) {
-    v.innerHTML = `<section class="welcome"><h2>Add Pepper's Med Tracker to your Home Screen first</h2>
-    <ol class="steps"><li>Tap the Share button in Safari (it may be under the ••• button).</li><li>Tap Add to Home Screen. Leave Open as Web App on.</li><li>Tap Add, then open Pepper's Med Tracker from your Home Screen and set it up there.</li></ol>
+    v.innerHTML = `<section class="welcome"><h2>Add Pepper's Meds to your Home Screen first</h2>
+    <ol class="steps"><li>Tap the Share button in Safari (it may be under the ••• button).</li><li>Tap Add to Home Screen. Leave Open as Web App on.</li><li>Tap Add, then open Pepper's Meds from your Home Screen and set it up there.</li></ol>
     <p class="note">Why first: your iPhone keeps a Home Screen app's data apart from Safari's, so anything set up here in Safari would not carry over.</p>
     <div class="btns"><button class="btn" data-act="install-skip">Just looking: continue in Safari</button></div></section>`;
     return;
   }
-  v.innerHTML = `<section class="welcome"><h2>Welcome to Pepper's Med Tracker</h2><p class="sub">Whose phone is this?</p>
+  v.innerHTML = `<section class="welcome"><h2>Welcome to Pepper's Meds</h2><p class="sub">Whose phone is this?</p>
   <label class="f" for="wname">Your first name</label><input type="text" id="wname" autocomplete="given-name" maxlength="40" value="${esc(S.wname || '')}">
   ${S.editErr ? `<p class="err">${esc(S.editErr)}</p>` : ''}
   <button class="big" data-act="welcome-go">Start</button>
@@ -1761,7 +1762,7 @@ function phoneSetup() {
   <div class="btns"><button class="btn pri" data-act="backup-save">Save a backup</button><button class="btn" data-act="backup-open">Restore a backup</button></div>
   <p class="note">Last backup: ${S.lastBackup ? esc(df(S.lastBackup) + ' at ' + tf(S.lastBackup)) : 'none yet'}.</p></div>
   <h3 class="sec"><span>About this app</span></h3><div class="setrow">
-  <p style="margin-top:0">Pepper's Med Tracker ${esc(VERSION)}. Updates arrive on their own when you open the app, and your data stays.</p>
+  <p style="margin-top:0">Pepper's Meds ${esc(VERSION)}. Updates arrive on their own when you open the app, and your data stays.</p>
   <div class="btns"><button class="btn" data-act="update-check">Check for an update</button><button class="btn danger" data-act="erase">Erase everything on this phone</button></div></div>`;
 }
 function groupList(p, edit) {
@@ -2134,7 +2135,7 @@ function schedEmail(profiles, range) {
   const who = profiles.map(x => x.name).join(', ');
   const subject = `Med schedule for ${who}: ${range === 'week' ? keyDate(keys[0]) + ' to ' + keyDate(keys[keys.length - 1]) : day(keys[0])}`;
   body += (notes.length ? `Instructions\n${notes.map(n => '  ' + n).join('\n')}\n\n` : '') + (ends.length ? `Courses ending\n${ends.map(n => '  ' + n).join('\n')}\n\n` : '') +
-    `"about" times depend on meals (usual meal times ${meals.map(m => tf(E.dayStart(t) + m * MIN)).join(', ')}).\nMade ${df(t)} at ${tf(t)} by Pepper's Med Tracker. Times shift when doses are taken early or late; the app always has the latest.`;
+    `"about" times depend on meals (usual meal times ${meals.map(m => tf(E.dayStart(t) + m * MIN)).join(', ')}).\nMade ${df(t)} at ${tf(t)} by Pepper's Meds. Times shift when doses are taken early or late; the app always has the latest.`;
   return { subject, body };
 }
 function todayText(p) {
@@ -2244,11 +2245,11 @@ function setPath(o, path, v) { const k = path.split('.'); let x = o; for (let i 
 const backupText = () => JSON.stringify({ app: 'ppt', kind: 'backup', at: Date.now(), appVer: VERSION, dv: DATA_VERSION, data: saved() });
 function backupSave() {
   const text = backupText(), d = new Date(), pad = n => String(n).padStart(2, '0');
-  const name = `peppers-med-tracker-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+  const name = `peppers-meds-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
   const done = () => { S.lastBackup = Date.now(); save(); render(); toast('Backup saved.', 'Keep it somewhere other than this phone, like iCloud Drive or an email to yourself.'); };
   let file = null; try { file = new File([text], name, { type: 'application/json' }); } catch (e) {}
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-    navigator.share({ files: [file], title: "Pepper's Med Tracker backup" }).then(done, err => { if (!err || err.name !== 'AbortError') openSheet({ type: 'backup-copy', text }); });
+    navigator.share({ files: [file], title: "Pepper's Meds backup" }).then(done, err => { if (!err || err.name !== 'AbortError') openSheet({ type: 'backup-copy', text }); });
     return;
   }
   try {
@@ -2257,7 +2258,7 @@ function backupSave() {
   } catch (e) { openSheet({ type: 'backup-copy', text }); }
 }
 function checkBackup(text) {
-  const bad = { err: "That is not a Pepper's Med Tracker backup. Pick the file the app saved, or paste all of its text." };
+  const bad = { err: "That is not a Pepper's Meds backup. Pick the file the app saved, or paste all of its text." };
   let o; try { o = JSON.parse(String(text || '').trim()); } catch (e) { return bad; }
   const d = o && o.app === 'ppt' && o.kind === 'backup' ? o.data : null;
   if (!d || !Array.isArray(d.profiles) || !Array.isArray(d.people)) return bad;
