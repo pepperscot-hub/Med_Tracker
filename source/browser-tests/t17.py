@@ -31,8 +31,8 @@ async def main():
         check(await pg.title() == "Pepper's Meds", 'N1 page title is Pepper\'s Pill Tracker')
         check(await pg.evaluate("document.querySelector('meta[name=apple-mobile-web-app-title]').content") == "Pepper's Meds", 'N2 Home Screen label is Pepper\'s Pills')
 
-        # ---------- Parent 2: the day starts when they're up ----------
-        await phone_to('Parent 2'); await click('.fc[data-id=p2prof]')
+        # ---------- Caregiver 2: the day starts when they're up ----------
+        await phone_to('Caregiver 2'); await click('.fc[data-id=p2prof]')
         await setclock('07:00'); await tab('today')
         c = await cards()
         check(c and c[0].startswith('Good morning!') and 'Morning pills' in c[0] and await has('[data-act=wake]'), '1a 7:00 AM, not up: Good morning card with I\'m up, naming Morning pills')
@@ -71,20 +71,20 @@ async def main():
 
         # ---------- setup: choose how the day starts ----------
         await tab('setup')
-        check(await has('[data-act=daymode][data-v=wake][aria-pressed=true]') and await has('select[data-pf=wakeBy]'), '3a Parent 2 Setup: When they\'re up, with Start anyway by')
+        check(await has('[data-act=daymode][data-v=wake][aria-pressed=true]') and await has('select[data-pf=wakeBy]'), '3a Caregiver 2 Setup: When they\'re up, with Start anyway by')
         await pg.select_option('select[data-pf=wakeBy]', '10:00'); await W()
         check(await S("P2.wakeBy") == '10:00', '3b latest start changed to 10:00 AM')
-        await phone_to('Parent 1'); await click('.fc[data-id=kid]'); await tab('setup')
-        check(await has('[data-act=daymode][data-v=fixed][aria-pressed=true]') and await has('select[data-pf=dayStart]'), '3c Minor starts at a set time by default')
+        await phone_to('Caregiver 1'); await click('.fc[data-id=kid]'); await tab('setup')
+        check(await has('[data-act=daymode][data-v=fixed][aria-pressed=true]') and await has('select[data-pf=dayStart]'), '3c Dependent starts at a set time by default')
         await click('[data-act=daymode][data-v=wake]')
         await setclock('07:00'); await tab('today')
-        check(await has('[data-act=wake]'), '3d Minor switched to When they\'re up: Good morning card at 7:00')
+        check(await has('[data-act=wake]'), '3d Dependent switched to When they\'re up: Good morning card at 7:00')
         style = ' '.join(await pg.locator('#view').all_inner_texts()) if False else ''
         await tab('setup')
         check('Pepper the squirrel' in await txt('#view'), '3e picture choice reads Pepper the squirrel')
 
         # ---------- schedule email mentions wake-up and the new name ----------
-        await phone_to('Parent 2'); await click('.fc[data-id=p2prof]'); await tab('today')
+        await phone_to('Caregiver 2'); await click('.fc[data-id=p2prof]'); await tab('today')
         await click('[data-act=sched-open]'); await click('[data-act=sched-range][data-v=week]')
         pv = await pg.input_value('#schedtext')
         check("by Pepper's Meds" in pv and 'Morning pills' in pv, '4a schedule email names the app and lists Morning pills')

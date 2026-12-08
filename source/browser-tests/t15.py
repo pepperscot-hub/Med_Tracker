@@ -35,8 +35,8 @@ async def main():
             c = await pg.locator('#view > section.card').all_inner_texts(); return c[0].replace('\n', ' | ') if c else ''
         S = lambda js: pg.evaluate('() => { const S = __mt.S, E = __mt.E; return ' + js + '; }')
 
-        # ---------- A. Minor's phone basics ----------
-        check(await txt('[data-act=phone]') == 'Minor ⇄', 'A1 starts on Minor\'s phone')
+        # ---------- A. Dependent's phone basics ----------
+        check(await txt('[data-act=phone]') == 'Dependent ⇄', 'A1 starts on Dependent\'s phone')
         check(not await has('.alert.soft'), 'A2 no refill warning on the child\'s phone')
         await click('[data-act=next]')
         c = await first_card()
@@ -50,8 +50,8 @@ async def main():
         await click('[data-act=take-all]')
         check('Logged Med E' in await msg(), 'B3 taken again')
         check(not await has('[data-act=fix]'), 'B4 child cannot open entry fixes')
-        # ---------- C. Parent 1's phone on Minor: refill, notes ----------
-        await phone_to('Parent 1'); await profile('kid'); await tab('today')
+        # ---------- C. Caregiver 1's phone on Dependent: refill, notes ----------
+        await phone_to('Caregiver 1'); await profile('kid'); await tab('today')
         alert = await txt('.alert.soft') if await has('.alert.soft') else ''
         check('Med C' in alert and '4 days' in alert and '9 pills' in alert, 'C1 refill warning for grown-ups: ' + alert)
         await tab('setup')
@@ -81,7 +81,7 @@ async def main():
         await click('[data-act=fix-kind][data-v=taken]'); await pg.fill('#fixt', '09:10'); await click('[data-act=fix-save]')
         rows = await pg.locator('.wk').all_inner_texts()
         check(rows[-2].replace('\n', ' ').endswith('2/6'), 'E5 marked one taken: ' + rows[-2].replace('\n', ' '))
-        # ---------- F. Safety check (Parent 1, every 6 h, max 4) ----------
+        # ---------- F. Safety check (Caregiver 1, every 6 h, max 4) ----------
         await profile('p1prof'); await tab('today')
         await fold('coming')
         row = pg.locator('[data-act=row][data-med=a]').first
@@ -104,12 +104,12 @@ async def main():
         await try_take(); await click('[data-act=safety-yes], [data-act=catchup-go]')
         n2 = await S("__mt.S.profiles.find(x => x.id === 'p1prof').log.length")
         check(n2 >= n1 + 1 and await S("__mt.S.profiles.find(x => x.id === 'p1prof').log.slice(-1)[0].medId") == 'a', 'F3 "It was taken" logs it')
-        # child wording: add an every-4-h med to Minor, take it, try again from Minor's phone
+        # child wording: add an every-4-h med to Dependent, take it, try again from Dependent's phone
         await profile('kid'); await tab('setup'); await click('[data-act=add-med]')
         await pg.fill('#mname', 'Test Every'); await click('[data-act=ftype][data-v=every]'); await pg.fill('[data-df="freq.hours"]', '4'); await click('[data-act=save-med]')
         await tab('today')
         await click('section.card [data-act=take-item][data-med=' + (await S("__mt.S.profiles.find(x => x.id === 'kid').meds.find(m => m.name === 'Test Every').id")) + '], [data-act=take-all]')
-        await phone_to('Minor'); await tab('today'); await fold('coming')
+        await phone_to('Dependent'); await tab('today'); await fold('coming')
         await pg.locator('details[data-fold=coming] .it:has-text("Test Every")').first.click(); await W()
         await click('.sheet [data-act=takenow], .sheet [data-act=take-one]')
         if await has('[data-act=catchup-go]'): await click('[data-act=catchup-go]')
@@ -117,7 +117,7 @@ async def main():
         check('Check with a caregiver' in sh and 'I already took it' in sh, 'F4 dependent sees "Check with a caregiver"')
         await click('[data-act=safety-no], .sheet [data-act=sheet-close]')
         # ---------- G. Before eating ----------
-        await phone_to('Parent 1'); await profile('kid'); await tab('setup'); await click('[data-act=add-med]')
+        await phone_to('Caregiver 1'); await profile('kid'); await tab('setup'); await click('[data-act=add-med]')
         await pg.fill('#mname', 'Acid R'); await click('[data-act=ftype][data-v=any]')
         check(await pg.is_checked('[data-dchk=beforeEating]'), 'G1 Any time defaults to Take right before eating')
         await click('[data-act=save-med]'); await tab('today')
@@ -172,7 +172,7 @@ async def main():
         prof = await S("JSON.stringify(__mt.S.profiles.find(x => x.name === 'Kid Two').shareWith)")
         check('p1' in prof and 'p2' in prof, 'J3 a new child is shared with both grown-ups ' + prof)
         await phone_to('Kid Two'); check((await txt('.chip')).startswith('Kid Two'), 'J4 phone button reaches Kid Two')
-        await phone_to('Parent 1'); await tab('setup')
+        await phone_to('Caregiver 1'); await tab('setup')
         await pg.locator('[data-act=person-del]').last.click(); await W()
         await click('[data-act=person-del-yes]')
         check('Kid Two' not in await S("__mt.S.people.map(x => x.name).join(',')") and not await S("__mt.S.profiles.some(x => x.name === 'Kid Two')"), 'J5 Kid Two removed with profile')
@@ -181,22 +181,22 @@ async def main():
         await pg.fill('#pinin', '12a'); await pg.dispatch_event('#pinin', 'change'); await W()
         check('4 digits' in await msg(), 'K1 bad PIN refused')
         await pg.fill('#pinin', '4321'); await pg.dispatch_event('#pinin', 'change'); await W()
-        await phone_to('Minor'); await tab('setup')
+        await phone_to('Dependent'); await tab('setup')
         check('4321' in await txt('.pin'), 'K2 child phone shows the new test PIN')
         for k in '1234': await click(f'[data-act=pin][data-k="{k}"]')
         check(await has('.pin .err'), 'K3 old PIN rejected')
         for k in '4321': await click(f'[data-act=pin][data-k="{k}"]')
         check(not await has('.pin'), 'K4 new PIN opens setup')
         # ---------- L. Doctor list ----------
-        await phone_to('Parent 1'); await profile('kid'); await tab('setup'); await click('[data-act=copy-meds]')
+        await phone_to('Caregiver 1'); await profile('kid'); await tab('setup'); await click('[data-act=copy-meds]')
         ml = await pg.input_value('#copytext')
-        check(ml.startswith('Minor: medications as of') and 'Med C: 1 capsule' in ml and 'Stopped in the last 30 days' in ml and 'Med E' in ml.split('Stopped')[1], 'L1 med list has current and stopped meds')
+        check(ml.startswith('Dependent: medications as of') and 'Med C: 1 capsule' in ml and 'Stopped in the last 30 days' in ml and 'Med E' in ml.split('Stopped')[1], 'L1 med list has current and stopped meds')
         await click('[data-act=sheet-close]')
         # ---------- M. Managers ----------
         await pg.uncheck('[data-manage=p2]'); await W()
-        await phone_to('Parent 2')
-        check(not await S("__mt.S.profiles.filter(x => x.owner === __mt.S.viewer || (x.shareWith || []).indexOf(__mt.S.viewer) >= 0).some(x => x.id === 'kid')"), 'M1 Parent 2 no longer sees Minor')
-        await phone_to('Parent 1'); await profile('kid'); await tab('setup'); await pg.click('[data-manage=p1]'); await W()
+        await phone_to('Caregiver 2')
+        check(not await S("__mt.S.profiles.filter(x => x.owner === __mt.S.viewer || (x.shareWith || []).indexOf(__mt.S.viewer) >= 0).some(x => x.id === 'kid')"), 'M1 Caregiver 2 no longer sees Dependent')
+        await phone_to('Caregiver 1'); await profile('kid'); await tab('setup'); await pg.click('[data-manage=p1]'); await W()
         check(await pg.is_checked('[data-manage=p1]') and 'at least one' in await msg(), 'M2 the last manager cannot be removed')
         await pg.check('[data-manage=p2]'); await W()
         # ---------- N. Escaping and long names ----------
@@ -213,7 +213,7 @@ async def main():
                 if sw > 0: over.append(f'{w}/{t}+{sw}')
         await pg.set_viewport_size({'width': 375, 'height': 812})
         check(not over, 'N2 no sideways scrolling at 360-430 with a long name ' + str(over))
-        await pg.fill('[data-pname=kid]', 'Minor'); await pg.dispatch_event('[data-pname=kid]', 'change'); await W()
+        await pg.fill('[data-pname=kid]', 'Dependent'); await pg.dispatch_event('[data-pname=kid]', 'change'); await W()
         # ---------- O. Tap targets ----------
         small = []
         for t in ('today', 'week', 'setup'):

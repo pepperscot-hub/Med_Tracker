@@ -281,6 +281,8 @@
       // a late dose earlier in the day pushed this one out of alarm hours
       it.pushedQuiet = it.quiet && !it.est && it.due - it.base > MIN && !quietAt(it.base);
       it.alarm = !it.quiet && !it.est && !it.waitFor && it.status !== 'late';
+      // A med (or group) can have its alarm turned off. It still shows, counts and alerts the family when late.
+      if (it.med.noAlarm) { it.alarm = false; it.silent = true; }
       // Alarms paused (a movie, a meeting): nothing rings before p.mutedUntil. The dose still shows and still counts.
       if (it.alarm && p.mutedUntil && now < p.mutedUntil && it.due < p.mutedUntil) { it.alarm = false; it.muted = true; }
     });
@@ -323,7 +325,7 @@
       units.push({ id: id, name: x.g.name, group: true, members: x.mem.map(function (m) { return m.id; }), memberMeds: x.mem,
         freq: x.g.freq, afterMealMin: x.g.afterMealMin || 0, strict: x.mem.some(function (m) { return m.strict; }),
         canSkip: x.mem.every(function (m) { return m.canSkip; }), apart: hrs > 0 ? { hours: hrs, from: from } : null,
-        color: x.mem[0].color, shape: x.mem[0].shape, dose: x.mem.length + ' pills' });
+        color: x.mem[0].color, shape: x.mem[0].shape, dose: x.mem.length + ' pills', noAlarm: !!x.g.noAlarm });
     });
     return units;
   }

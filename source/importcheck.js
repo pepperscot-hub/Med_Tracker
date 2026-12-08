@@ -3,24 +3,24 @@ const I = require('./importer.js');
 const E = require('./engine.js');
 let fails = 0;
 function ok(c, msg) { if (!c) { fails++; console.log('FAIL', msg); } else console.log('ok  ', msg); }
-const people = [{ id: 'kid', name: 'Minor', kid: true }, { id: 'p1', name: 'Parent 1' }, { id: 'p2', name: 'Parent 2' }];
+const people = [{ id: 'kid', name: 'Dependent', kid: true }, { id: 'p1', name: 'Caregiver 1' }, { id: 'p2', name: 'Caregiver 2' }];
 const fam = () => ({
   people,
   profiles: [
-    { id: 'kid', owner: 'kid', name: 'Minor', meds: [{ id: 'c', name: 'Med C', qty: 1, dose: 'capsule', color: '#d93a2b', shape: 'capsule', freq: { type: 'daily', count: 2, minGapH: 8 }, afterMealMin: 15, strict: true, canSkip: false }], groups: [], log: [{ medId: 'c', kind: 'taken', t: 1, due: 1 }] },
-    { id: 'p1prof', owner: 'p1', name: 'Parent 1', meds: [], groups: [] },
-    { id: 'p2prof', owner: 'p2', name: 'Parent 2', meds: [], groups: [] }],
+    { id: 'kid', owner: 'kid', name: 'Dependent', meds: [{ id: 'c', name: 'Med C', qty: 1, dose: 'capsule', color: '#d93a2b', shape: 'capsule', freq: { type: 'daily', count: 2, minGapH: 8 }, afterMealMin: 15, strict: true, canSkip: false }], groups: [], log: [{ medId: 'c', kind: 'taken', t: 1, due: 1 }] },
+    { id: 'p1prof', owner: 'p1', name: 'Caregiver 1', meds: [], groups: [] },
+    { id: 'p2prof', owner: 'p2', name: 'Caregiver 2', meds: [], groups: [] }],
   defaultPerson: 'kid', year: 2026, canEdit: p => p.owner !== 'p2'
 });
 const H = I.headerRow();
 const T = rows => [H].concat(rows.map(r => r.join('\t'))).join('\n');
 const row = o => I.COLS.map(c => o[c.key] != null ? o[c.key] : '');
 
-// 1. A full, valid sheet for Minor: adds, updates by name, builds a group
+// 1. A full, valid sheet for Dependent: adds, updates by name, builds a group
 {
   const ctx = fam();
   const text = T([
-    row({ person: 'Minor', name: 'Med C', qty: '1', form: 'capsule', how: 'Times a day', count: '2', gap: '8', after: '15', strict: 'Yes', skip: 'No', note: 'Full glass of water', onHand: '30' }),
+    row({ person: 'Dependent', name: 'Med C', qty: '1', form: 'capsule', how: 'Times a day', count: '2', gap: '8', after: '15', strict: 'Yes', skip: 'No', note: 'Full glass of water', onHand: '30' }),
     row({ name: 'Med D', how: 'Times a day', count: '1', apartH: '2', apartFrom: 'All', strict: 'yes', skip: 'no' }),
     row({ name: 'Med E', qty: '2', form: 'chewable', how: 'Set times', times: '9:00 AM', color: 'yellow', shape: 'oval' }),
     row({ name: 'Med F', how: 'Set times', times: '8:30 PM', strict: 'Yes', group: 'Night time pills' }),
@@ -32,7 +32,7 @@ const row = o => I.COLS.map(c => o[c.key] != null ? o[c.key] : '');
   const r = I.check(text, ctx);
   ok(r.errors.length === 0, 'valid sheet has no errors ' + JSON.stringify(r.errors));
   const pl = r.plans[0];
-  ok(pl.person.name === 'Minor' && pl.add.length === 8 && pl.update.length === 1, 'Minor: 8 to add, 1 to update');
+  ok(pl.person.name === 'Dependent' && pl.add.length === 8 && pl.update.length === 1, 'Dependent: 8 to add, 1 to update');
   ok(pl.update[0].changes.join() === 'pills on hand,instructions', 'Med C changes: ' + pl.update[0].changes.join(', '));
   ok(pl.groups.length === 1 && pl.groups[0].members.join() === 'Med F,Med G' && pl.groups[0].freq.times[0] === '20:30', 'Night time pills group with 8:30 PM');
   const res = I.apply(r, (() => { let n = 0; return () => 'n' + (++n); })(), 1000);
@@ -65,7 +65,7 @@ const row = o => I.COLS.map(c => o[c.key] != null ? o[c.key] : '');
     row({ name: 'G2', how: 'Set times', times: '9:00 AM', group: 'Morning' }),
     row({ name: 'Yes?', how: 'Times a day', strict: 'maybe' }),
     row({ name: 'Bad how', how: 'Any time' }),
-    row({ person: 'Parent 2', name: 'Private', how: 'Any time' })]);
+    row({ person: 'Caregiver 2', name: 'Private', how: 'Any time' })]);
   const r = I.check(text, ctx), at = (n, col) => r.errors.some(e => e.row === n && e.col === col);
   ok(at(2, 'Set times') && at(3, 'How often') && at(4, 'Person') && at(5, 'Every (hours)') && at(6, 'Last day') && at(7, 'Keep apart from') && at(9, 'Group') && at(10, 'Strict') && at(11, 'Medication') && at(12, 'Person'),
     'each mistake points to its row and column: ' + r.errors.map(e => e.row + ':' + e.col).join(', '));
@@ -91,7 +91,7 @@ const row = o => I.COLS.map(c => o[c.key] != null ? o[c.key] : '');
 // 5. Blank Person column uses the person open in the app; empty paste is explained
 {
   const r = I.check(T([row({ name: 'X', how: 'Any time' })]), Object.assign(fam(), { defaultPerson: 'p1' }));
-  ok(r.plans[0].person.name === 'Parent 1', 'blank Person goes to the person open in the app');
+  ok(r.plans[0].person.name === 'Caregiver 1', 'blank Person goes to the person open in the app');
   ok(I.check('', fam()).errors[0].msg.indexOf('Paste') >= 0, 'empty paste explained');
   ok(I.check('a\tb\nc\td', fam()).errors[0].col === 'Medication', 'missing header row explained');
 }

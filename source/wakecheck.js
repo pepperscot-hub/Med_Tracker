@@ -112,5 +112,17 @@ console.log(fails ? fails + ' FAILED' : 'ALL PASS (wake-up day start)');
   const later = E.plan(p, at(14, 5)).items.find(i => i.medId === 'x');
   ok(later.status === 'due', 'the 2:00 PM dose still shows as due during the pause');
   ok(E.plan(p, at(16, 30)).items.filter(i => i.medId === 'x' && i.due > at(16, 30)).every(i => i.alarm && !i.muted), 'after 4:00 PM the 6:00 PM dose rings again');
-  console.log(fails ? fails + ' FAILED' : 'ALL PASS (pause alarms)');
+  // Alarm turned off for one med, and for one group (Dec 8: alarms are optional).
+  const q = { id: 'q', name: 'Q', owner: 'u', alarmStart: '09:00', alarmEnd: '24:00', graceMin: 30, meals: [], log: [], meds: [
+    { id: 'm1', name: 'Loud', qty: 1, freq: { type: 'fixed', times: ['10:00'] }, strict: true },
+    { id: 'm2', name: 'Silent', qty: 1, freq: { type: 'fixed', times: ['11:00'] }, strict: true, noAlarm: true },
+    { id: 'm3', name: 'G1', qty: 1, freq: { type: 'daily', count: 1 } }, { id: 'm4', name: 'G2', qty: 1, freq: { type: 'daily', count: 1 } }],
+    groups: [{ id: 'gq', name: 'Quiet group', members: ['m3', 'm4'], freq: { type: 'fixed', times: ['12:00'] }, noAlarm: true }] };
+  const pq = E.plan(q, at(9, 30)).items;
+  ok(pq.find(i => i.medId === 'm1').alarm, 'a med with its alarm on rings');
+  ok(!pq.find(i => i.medId === 'm2').alarm && pq.find(i => i.medId === 'm2').silent, 'a med with its alarm off does not');
+  ok(!pq.find(i => i.med.group).alarm, 'a group with its alarm off does not');
+  ok(E.plan(q, at(11, 45)).items.find(i => i.medId === 'm2').alertFamily, 'a silent med that goes late still alerts the family');
+  ok(E.project(q, at(9, 30), at(9, 30) + E.DAY).doses.some(d => d.unit.noAlarm && d.unit.id === 'm2'), 'the look-ahead carries the setting for tomorrow');
+  console.log(fails ? fails + ' FAILED' : 'ALL PASS (pause alarms, alarm switches)');
 }

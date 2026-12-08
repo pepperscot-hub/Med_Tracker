@@ -65,7 +65,7 @@ async def main():
         check('Backup' in sv and 'Erase everything on this phone' in sv and 'Check for an update' in sv, 'A10 Setup has Backup and About sections')
         check('Family code' not in sv and 'setup link' not in sv.lower(), 'A11 no family code or setup links yet')
         check('start once the family Google Sheet' in sv and 'Send a weekly summary' not in sv, 'A12 weekly email says it starts with the Sheet; no send switch')
-        check('everything stays on this phone' in sv.lower(), 'A13 sharing explained as later')
+        check('sharing with other phones starts once the family google sheet is connected' in sv.lower(), 'A13 sharing explained as later')
         hosts = {re.sub(r'^https?://([^/]+)/.*$', r'\1', u) for u in pg.reqs if u.startswith('http')}
         check(hosts == {'localhost:8765'}, f'A14 no requests to any other site (fonts, trackers): {hosts}')
         allerrs += pg.errs; await ctx.close()
@@ -82,7 +82,7 @@ async def main():
         await click(pg, '#tabs [data-tab=today]')
         v = await txt(pg, '#view')
         check('9:00 AM' in v and 'alarm set' not in v and 'Next up' in v, 'B3 Next up 9:00 AM, and no "alarm set" (no alarms in stage 1)')
-        check('No alarms yet in this version' in v, 'B4 a note says there are no alarms yet')
+        check('No alarms on this phone yet' in v, 'B4 a note says there are no alarms yet')
         check(not await has(pg, '[data-act=mute-open]'), 'B5 no Pause alarms button without alarms')
         cd1 = await txt(pg, '[data-cd][data-f=in]')
         await pg.clock.run_for(3 * 60 * 1000); await pg.wait_for_timeout(50)

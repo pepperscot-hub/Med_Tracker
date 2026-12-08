@@ -91,10 +91,10 @@ async def main():
 
         # ---------- 4. Schedule email ----------
         check(not await has('[data-act=sched-open]'), '4a no schedule email button on the child\'s phone')
-        await phone_to('Parent 1'); await click('.fc[data-id=kid]'); await tab('today')
+        await phone_to('Caregiver 1'); await click('.fc[data-id=kid]'); await tab('today')
         await click('[data-act=sched-open]')
         pv = await pg.input_value('#schedtext')
-        check(pv.startswith('Subject: Med schedule for Minor:') and 'MINOR' in pv and 'Done ' in pv and 'Night time pills' in pv, '4b today\'s schedule: done and still to take')
+        check(pv.startswith('Subject: Med schedule for Dependent:') and 'DEPENDENT' in pv and 'Done ' in pv and 'Night time pills' in pv, '4b today\'s schedule: done and still to take')
         check(await pg.is_checked('[data-schedto=p1]'), '4c your own address is picked')
         await click('[data-act=sched-range][data-v=week]')
         pv = await pg.input_value('#schedtext')
@@ -103,7 +103,7 @@ async def main():
         check(' to ' in pv.split('\n')[0], '4e subject names the date range: ' + pv.split('\n')[0])
         await click('[data-act=sched-who][data-v=all]')
         pv = await pg.input_value('#schedtext')
-        check('PARENT 1' in pv and 'never passes through the family Sheet' in await txt('.sheet') and not await has('[data-act=sched-send]'), '4f everyone: includes Parent 1\'s private profile, so Mail app only')
+        check('CAREGIVER 1' in pv and 'never passes through the family Sheet' in await txt('.sheet') and not await has('[data-act=sched-send]'), '4f everyone: includes Caregiver 1\'s private profile, so Mail app only')
         await click('[data-act=sched-who][data-v=one]')
         await pg.click('[data-schedto=p1]'); await W()
         await click('[data-act=sched-send]')
@@ -120,7 +120,7 @@ async def main():
         # ---------- 5. Import from a sheet ----------
         await tab('setup'); await click('[data-act=import-open]')
         bad = '\n'.join(['\t'.join(HEAD),
-            row(person='Minor', name='Med C', qty='1', form='capsule', how='Times a day', count='2', note='Full glass of water. Stay sitting up for 30 minutes.', strict='Yes'),
+            row(person='Dependent', name='Med C', qty='1', form='capsule', how='Times a day', count='2', note='Full glass of water. Stay sitting up for 30 minutes.', strict='Yes'),
             row(name='Antibiotic', how='Every few hours', hours='8', until='12/16/2026', max='3'),
             row(name='Vitamin', how='Set times', times='8 AM, 25:00'),
             row(name='Night pill', how='Set times', times='8:30 PM', group='Bedtime'),
@@ -146,8 +146,8 @@ async def main():
         await tab('setup'); await click('[data-act=import-open]'); await pg.fill('#imptext', good); await click('[data-act=import-check]')
         check('no changes' in await txt('.sheet'), '5g importing the same rows again changes nothing')
         await click('[data-act=import-back]')
-        await pg.fill('#imptext', '\n'.join(['\t'.join(HEAD), row(person='Parent 2', name='X', how='Any time')])); await click('[data-act=import-check]')
-        check('cannot change Parent 2' in await txt('.sheet'), '5h cannot import into someone else\'s private profile')
+        await pg.fill('#imptext', '\n'.join(['\t'.join(HEAD), row(person='Caregiver 2', name='X', how='Any time')])); await click('[data-act=import-check]')
+        check('cannot change Caregiver 2' in await txt('.sheet'), '5h cannot import into someone else\'s private profile')
         await click('[data-act=import-back]')
         small = await small_targets('.sheet')
         check(not small, '5i import controls are 44 px or more ' + str(small))

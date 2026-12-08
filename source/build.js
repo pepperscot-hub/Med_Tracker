@@ -4,7 +4,8 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const src = fs.readFileSync('app.src.html', 'utf8');
 const eng = fs.readFileSync('engine.js', 'utf8'), imp = fs.readFileSync('importer.js', 'utf8');
-const inline = s => s.replace('/*ENGINE*/', () => eng).replace('/*IMPORTER*/', () => imp);
+const rep = fs.readFileSync('report.js', 'utf8'), syn = fs.readFileSync('sync.js', 'utf8');
+const inline = s => s.replace('/*ENGINE*/', () => eng).replace('/*IMPORTER*/', () => imp).replace('/*REPORT*/', () => rep).replace('/*SYNC*/', () => syn);
 
 // Prototype
 fs.writeFileSync('index.html', inline(src).replace('<!--PRODHEAD-->\n', ''));
@@ -12,7 +13,7 @@ console.log('prototype index.html', fs.statSync('index.html').size, 'bytes');
 
 // Real app
 const head = [
-  '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; connect-src \'self\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+  '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; connect-src \'self\' https://script.google.com https://script.googleusercontent.com; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
   '<link rel="manifest" href="manifest.webmanifest">',
   '<link rel="apple-touch-icon" href="icon-180.png">',
   '<link rel="icon" href="icon-192.png">',
@@ -63,3 +64,11 @@ fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
 }, null, 2) + '\n');
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 console.log('real app dist/index.html', fs.statSync(path.join(out, 'index.html')).size, 'bytes, build', appVer + '-' + hash);
+
+// The family Sheet's script: one file to paste into Extensions > Apps Script. The same engine, summaries and
+// merge rules as the app, then the script's own part.
+fs.mkdirSync('dist-script', { recursive: true });
+const gs = `// Pepper's Meds ${appVer}: the family Sheet's script. Paste this whole file into Code.gs, replacing what is there.\n// Built ${new Date().toISOString().slice(0, 10)} from engine.js, report.js, sync.js and server.js. Do not edit here.\n\n` +
+  [eng, rep, syn, fs.readFileSync('server.js', 'utf8')].join('\n');
+fs.writeFileSync(path.join('dist-script', 'Code.gs'), gs);
+console.log('script dist-script/Code.gs', gs.length, 'bytes');
